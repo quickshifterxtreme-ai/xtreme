@@ -1,0 +1,57 @@
+'use server';
+
+/**
+ * @fileOverview This file defines a Genkit flow for analyzing an image of a Quickshifter Xtreme installation
+ * and providing feedback on potential errors or improvements.
+ *
+ * @exports analyzeInstallationImage - A function that takes an image and returns analysis result.
+ * @exports AnalyzeInstallationImageInput - The input type for the analyzeInstallationImage function.
+ * @exports AnalyzeInstallationImageOutput - The output type for the analyzeInstallationImage function.
+ */
+
+import {ai} from '@/ai/genkit';
+import {z} from 'genkit';
+
+const AnalyzeInstallationImageInputSchema = z.object({
+  photoDataUri: z
+    .string()
+    .describe(
+      "A photo of the Quickshifter Xtreme installation, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
+    ),
+});
+export type AnalyzeInstallationImageInput = z.infer<typeof AnalyzeInstallationImageInputSchema>;
+
+const AnalyzeInstallationImageOutputSchema = z.object({
+  analysisResult: z.string().describe('The analysis result of the installation image.'),
+});
+export type AnalyzeInstallationImageOutput = z.infer<typeof AnalyzeInstallationImageOutputSchema>;
+
+export async function analyzeInstallationImage(
+  input: AnalyzeInstallationImageInput
+): Promise<AnalyzeInstallationImageOutput> {
+  return analyzeInstallationImageFlow(input);
+}
+
+const analyzeInstallationImagePrompt = ai.definePrompt({
+  name: 'analyzeInstallationImagePrompt',
+  input: {schema: AnalyzeInstallationImageInputSchema},
+  output: {schema: AnalyzeInstallationImageOutputSchema},
+  prompt: `You are an expert AI assistant for analyzing Quickshifter Xtreme installations.
+  Analyze the provided image and provide feedback on any errors or areas for improvement.
+  Be specific and provide clear instructions on how to correct any issues.
+
+  Image: {{media url=photoDataUri}}
+  `,
+});
+
+const analyzeInstallationImageFlow = ai.defineFlow(
+  {
+    name: 'analyzeInstallationImageFlow',
+    inputSchema: AnalyzeInstallationImageInputSchema,
+    outputSchema: AnalyzeInstallationImageOutputSchema,
+  },
+  async input => {
+    const {output} = await analyzeInstallationImagePrompt(input);
+    return output!;
+  }
+);
