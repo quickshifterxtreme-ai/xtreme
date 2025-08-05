@@ -38,8 +38,8 @@ export default function Home() {
         <X className="w-6 h-6 text-primary" />
         <h1 className="text-2xl font-bold font-headline text-primary">Xtreme Quickshifter AI Assist</h1>
       </header>
-      <main className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <Card className="bg-card">
+      <main>
+        <Card className="bg-card w-full">
           <CardHeader>
             <CardTitle className="font-headline text-2xl text-foreground">Guia de Instalação</CardTitle>
           </CardHeader>
@@ -63,8 +63,8 @@ export default function Home() {
             </Accordion>
           </CardContent>
         </Card>
-        <InstallationAssistant />
       </main>
+      <InstallationAssistant />
     </div>
   );
 }
