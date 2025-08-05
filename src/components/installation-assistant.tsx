@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
-import { ArrowUp, Bot, Image as ImageIcon, Loader2, User, X as XIcon } from "lucide-react";
+import { ArrowUp, Bot, Image as ImageIcon, Loader2, Send, User, X as XIcon } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
@@ -21,7 +21,13 @@ interface Message {
 }
 
 export default function InstallationAssistant() {
-  const [messages, setMessages] = useState<Message[]>([]);
+  const [messages, setMessages] = useState<Message[]>([
+    {
+      id: 'initial',
+      role: 'assistant',
+      text: "Olá! Bem-vindo ao Assistente de Instalação IA do Quickshifter Xtreme. Estou aqui para te ajudar em cada passo. Para começarmos com segurança, por favor, certifique-se de que seu veículo está desligado, em uma superfície plana e com o freio de mão acionado. Você já preparou o veículo?"
+    }
+  ]);
   const [input, setInput] = useState("");
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -118,21 +124,16 @@ export default function InstallationAssistant() {
   };
 
   return (
-    <div className="flex flex-col w-full max-w-4xl mx-auto h-screen bg-card shadow-2xl rounded-lg my-4">
+    <div className="flex flex-col w-full h-[85vh] bg-card shadow-2xl rounded-lg">
       <header className="flex items-center justify-between p-4 border-b border-border">
         <div className="flex items-center gap-3">
             <Bot className="w-8 h-8 text-primary"/>
-            <h1 className="text-xl md:text-2xl font-headline font-bold text-foreground">Assistente de Instalação IA</h1>
+            <h1 className="text-xl md:text-2xl font-headline font-bold text-foreground">Assistente IA</h1>
         </div>
-        <div className="flex items-center gap-4">
-            <div className="text-right">
-                <p className="font-bold text-foreground">{credits}</p>
-                <p className="text-xs text-muted-foreground">Créditos</p>
+         <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20">
+              <span className="font-bold text-primary">{credits}</span>
+              <span className="text-sm text-primary/80">créditos</span>
             </div>
-            <Button variant="outline" size="sm" onClick={() => toast({ title: "Funcionalidade em breve", description: "A compra de créditos estará disponível em breve." })}>
-                Comprar
-            </Button>
-        </div>
       </header>
 
       <ScrollArea className="flex-1 p-6">
@@ -146,12 +147,12 @@ export default function InstallationAssistant() {
               )}
             >
               {message.role === "assistant" && (
-                <Avatar className="w-10 h-10 border-2 border-primary">
-                  <AvatarFallback><Bot /></AvatarFallback>
+                <Avatar className="w-10 h-10 border-2 border-primary bg-background">
+                  <AvatarFallback><Bot className="text-primary"/></AvatarFallback>
                 </Avatar>
               )}
-              <Card className={cn("max-w-md shadow-md", message.role === "user" ? "bg-primary text-primary-foreground" : "bg-background")}>
-                <CardContent className="p-4">
+              <Card className={cn("max-w-md shadow-md", message.role === "user" ? "bg-primary text-primary-foreground" : "bg-muted")}>
+                <CardContent className="p-3">
                   {message.image && (
                      <div className="mb-2">
                         <Image
@@ -164,7 +165,7 @@ export default function InstallationAssistant() {
                         />
                      </div>
                   )}
-                  <p className="whitespace-pre-wrap">{message.text}</p>
+                  <p className="whitespace-pre-wrap text-sm">{message.text}</p>
                 </CardContent>
               </Card>
               {message.role === "user" && (
@@ -176,10 +177,10 @@ export default function InstallationAssistant() {
           ))}
           {isLoading && (
             <div className="flex items-start gap-4 justify-start">
-               <Avatar className="w-10 h-10 border-2 border-primary">
-                  <AvatarFallback><Bot /></AvatarFallback>
+               <Avatar className="w-10 h-10 border-2 border-primary bg-background">
+                  <AvatarFallback><Bot className="text-primary" /></AvatarFallback>
                 </Avatar>
-                <Card className="max-w-md bg-background shadow-md">
+                <Card className="max-w-md bg-muted shadow-md">
                   <CardContent className="p-4 flex items-center justify-center">
                     <Loader2 className="h-6 w-6 animate-spin text-primary" />
                   </CardContent>
@@ -190,19 +191,17 @@ export default function InstallationAssistant() {
         </div>
       </ScrollArea>
       
-      <footer className="p-4 border-t border-border bg-background rounded-b-lg">
+      <footer className="p-4 border-t border-border bg-card rounded-b-lg">
         {imagePreview && (
-          <div className="p-2">
-              <div className="relative w-20">
-                  <Image src={imagePreview} alt="Preview" width={80} height={80} className="rounded-md object-cover" />
-                  <Button type="button" variant="destructive" size="icon" onClick={() => setImagePreview(null)} className="absolute -top-2 -right-2 h-6 w-6 rounded-full">
-                      <XIcon className="h-4 w-4" />
-                  </Button>
-              </div>
+          <div className="p-2 relative w-24">
+              <Image src={imagePreview} alt="Preview" width={80} height={80} className="rounded-md object-cover" />
+              <Button type="button" variant="destructive" size="icon" onClick={() => setImagePreview(null)} className="absolute top-0 right-0 h-6 w-6 rounded-full">
+                  <XIcon className="h-4 w-4" />
+              </Button>
           </div>
         )}
-        <form onSubmit={handleSubmit} className="flex items-center gap-2">
-          <Button type="button" variant="outline" size="icon" onClick={handleImageSelect} disabled={isLoading}>
+        <form onSubmit={handleSubmit} className="flex items-center gap-2 relative">
+           <Button type="button" variant="ghost" size="icon" onClick={handleImageSelect} disabled={isLoading} className="text-muted-foreground">
             <ImageIcon className="w-5 h-5" />
             <span className="sr-only">Upload Image</span>
           </Button>
@@ -212,14 +211,14 @@ export default function InstallationAssistant() {
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Digite sua dúvida aqui..."
+            placeholder="Faça uma pergunta ou descreva sua foto..."
             autoComplete="off"
             disabled={isLoading}
-            className="flex-1"
+            className="flex-1 bg-background pr-12"
           />
           
-          <Button type="submit" size="icon" disabled={isLoading || (!input.trim() && !imagePreview)}>
-            <ArrowUp className="w-5 h-5" />
+          <Button type="submit" size="icon" disabled={isLoading || (!input.trim() && !imagePreview)} className="absolute right-1 bg-primary hover:bg-primary/90">
+            <Send className="w-5 h-5" />
             <span className="sr-only">Send</span>
           </Button>
         </form>

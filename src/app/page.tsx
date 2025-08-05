@@ -1,9 +1,70 @@
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { X } from "lucide-react";
 import InstallationAssistant from "@/components/installation-assistant";
+
+const installationSteps = [
+    {
+      title: "Segurança em Primeiro Lugar",
+      content: "Certifique-se de que o veículo esteja desligado, em uma superfície plana e com o freio de mão acionado.",
+    },
+    {
+      title: "Ferramentas Necessárias",
+      content: "Reúna as ferramentas necessárias: chave de fenda, alicate, etc.",
+    },
+    {
+      title: "Acesso às Bobinas de Ignição",
+      content: "Localize e acesse as bobinas de ignição do seu veículo.",
+    },
+    {
+      title: "Conexão do Chicote Principal",
+      content: "Conecte o chicote principal do Quickshifter Xtreme.",
+    },
+    {
+      title: "Instalação do Sensor",
+      content: "Instale o sensor do Quickshifter na haste do câmbio.",
+    },
+    {
+      title: "Finalização e Testes",
+      content: "Verifique todas as conexões e realize testes para garantir o funcionamento.",
+    },
+];
+
 
 export default function Home() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-background">
-      <InstallationAssistant />
-    </main>
+    <div className="min-h-screen bg-background text-foreground p-4 sm:p-6 lg:p-8">
+      <header className="mb-8 flex items-center gap-4">
+        <X className="w-6 h-6 text-primary" />
+        <h1 className="text-2xl font-bold font-headline text-primary">Xtreme Quickshifter AI Assist</h1>
+      </header>
+      <main className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <Card className="bg-card">
+          <CardHeader>
+            <CardTitle className="font-headline text-2xl text-foreground">Guia de Instalação</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Accordion type="single" collapsible className="w-full">
+              {installationSteps.map((step, index) => (
+                <AccordionItem value={`item-${index + 1}`} key={index}>
+                  <AccordionTrigger>
+                    <div className="flex items-center gap-4">
+                        <div className="flex items-center justify-center w-8 h-8 rounded-full border-2 border-primary text-primary font-bold">
+                            {index + 1}
+                        </div>
+                        <span className="font-semibold text-lg">{step.title}</span>
+                    </div>
+                  </AccordionTrigger>
+                  <AccordionContent className="pl-12 text-muted-foreground">
+                    {step.content}
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </CardContent>
+        </Card>
+        <InstallationAssistant />
+      </main>
+    </div>
   );
 }
