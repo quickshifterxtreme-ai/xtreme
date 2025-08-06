@@ -366,7 +366,7 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
                                 disabled={isLoading}
                                 className="flex-1 bg-background"
                             />
-                            <Button type="button" variant="ghost" size="icon" onClick={handleMicClick} disabled={isLoading || !recognitionRef.current} className={cn(isListening ? "text-primary animate-pulsate rounded-full" : "")}>
+                            <Button type="button" variant="ghost" size="icon" onClick={handleMicClick} disabled={isLoading} className={cn(isListening ? "text-primary animate-pulsate rounded-full" : "")}>
                                 <Mic className="w-5 h-5" />
                                 <span className="sr-only">{isListening ? "Parar de ouvir" : "Ouvir"}</span>
                             </Button>
