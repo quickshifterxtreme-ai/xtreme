@@ -1,0 +1,91 @@
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { AlertCircle, Wrench, Zap, Info } from "lucide-react";
+
+const InstallationGuide = () => {
+  return (
+    <Card className="hidden md:flex md:flex-col h-[75vh] bg-card border-border">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-xl font-headline font-bold text-foreground">
+          <Wrench className="w-6 h-6 text-primary" />
+          Guia Rápido de Instalação
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="overflow-y-auto">
+        <Accordion type="single" collapsible defaultValue="item-1">
+          <AccordionItem value="item-1">
+            <AccordionTrigger className="text-lg font-semibold">Princípios de Funcionamento</AccordionTrigger>
+            <AccordionContent className="space-y-2 text-muted-foreground">
+              <p><strong>Leitura de RPM:</strong> O Quickshifter Xtreme lê o RPM do motor em tempo real para aplicar tempos de corte precisos na ignição.</p>
+              <p><strong>Versões:</strong> Standard e Full.</p>
+              <p><strong>Corte de Ignição:</strong> O corte é executado no fio positivo das bobinas de ignição.</p>
+            </AccordionContent>
+          </AccordionItem>
+          <AccordionItem value="item-2">
+            <AccordionTrigger className="text-lg font-semibold">Passos de Instalação</AccordionTrigger>
+            <AccordionContent className="space-y-4 text-muted-foreground">
+              <div>
+                <h4 className="font-semibold text-foreground mb-2">1. Preparação:</h4>
+                <p>Remova o banco, tanque e, se necessário, a caixa do filtro de ar.</p>
+              </div>
+              <div>
+                <h4 className="font-semibold text-foreground mb-2">2. Conexão do Chicote:</h4>
+                <p>Desconecte os conectores das bobinas e conecte o chicote Xtreme, garantindo uma conexão firme.</p>
+                <div className="mt-2 p-3 bg-destructive/10 border-l-4 border-destructive text-destructive-foreground rounded-r-md">
+                  <p className="flex items-start gap-2"><AlertCircle className="w-5 h-5 mt-0.5 shrink-0" /> <span><strong>Atenção:</strong> Em bobinas simples, identifique o fio positivo com um multímetro para não danificar a ECU.</span></p>
+                </div>
+              </div>
+              <div>
+                <h4 className="font-semibold text-foreground mb-2">3. Leitura de RPM (Sensor CKP):</h4>
+                <p>Conecte o fio cinza do chicote Xtreme ao fio positivo do sensor CKP usando o clipe vermelho. A conexão deve ser perfeita.</p>
+                <ul className="list-disc list-inside mt-2 space-y-1">
+                  <li><strong>Honda/Kawasaki:</strong> Fio Amarelo</li>
+                  <li><strong>Suzuki:</strong> Fio Azul</li>
+                  <li><strong>Yamaha:</strong> Fio Cinza Escuro</li>
+                </ul>
+              </div>
+               <div>
+                <h4 className="font-semibold text-foreground mb-2">4. Finalização da Fiação:</h4>
+                <p>Passe o chicote até a bateria, conecte o fio preto ao polo negativo e, em seguida, conecte o módulo Xtreme.</p>
+              </div>
+               <div>
+                <h4 className="font-semibold text-foreground mb-2">5. Instalação do Sensor de Marcha:</h4>
+                <p>Remova a haste original e instale o sensor bidirecional fornecido. Não aperte cintas no eixo móvel do sensor.</p>
+              </div>
+            </AccordionContent>
+          </AccordionItem>
+          <AccordionItem value="item-3">
+            <AccordionTrigger className="text-lg font-semibold">Solução de Problemas</AccordionTrigger>
+            <AccordionContent className="space-y-4 text-muted-foreground">
+              <div>
+                  <h4 className="font-semibold text-foreground">Marcha dura ou pesada:</h4>
+                  <p>O tempo de corte está muito baixo. Aumente-o na faixa de RPM correspondente.</p>
+              </div>
+               <div>
+                  <h4 className="font-semibold text-foreground">Trancos na troca:</h4>
+                  <p>O tempo de corte está muito alto. Diminua-o.</p>
+              </div>
+              <div>
+                  <h4 className="font-semibold text-foreground">Sistema não funciona:</h4>
+                  <p>Verifique a conexão do fio cinza com o sensor CKP. Sem leitura de RPM, o sistema não ativa.</p>
+              </div>
+            </AccordionContent>
+          </AccordionItem>
+           <AccordionItem value="item-4">
+            <AccordionTrigger className="text-lg font-semibold">Informações Importantes</AccordionTrigger>
+            <AccordionContent className="space-y-4 text-muted-foreground">
+               <div className="p-3 bg-accent/20 border-l-4 border-accent text-accent-foreground rounded-r-md">
+                 <p className="flex items-start gap-2"><Info className="w-5 h-5 mt-0.5 shrink-0" /> <span>Use sempre o chicote específico para o modelo e marca da sua moto para evitar danos à ECU.</span></p>
+               </div>
+                <div className="p-3 bg-accent/20 border-l-4 border-accent text-accent-foreground rounded-r-md">
+                 <p className="flex items-start gap-2"><Zap className="w-5 h-5 mt-0.5 shrink-0" /> <span>Ligar a moto com sensores desconectados pode acender a luz de injeção.</span></p>
+               </div>
+            </AccordionContent>
+          </AccordionItem>
+        </Accordion>
+      </CardContent>
+    </Card>
+  );
+};
+
+export default InstallationGuide;

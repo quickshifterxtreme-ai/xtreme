@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { Bot, Image as ImageIcon, Loader2, MessageSquare, Mic, Send, User, X as XIcon, AlertTriangle } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import InstallationGuide from "./installation-guide";
 
 interface Message {
   id: string;
@@ -230,118 +231,121 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
   const hasNoCredits = credits === 0;
 
   return (
-    <Card className="w-full mx-auto flex flex-col h-[75vh] bg-card border border-border">
-      <CardHeader className="flex flex-row items-center gap-3">
-          <Bot className="w-6 h-6 text-primary"/>
-          <CardTitle className="text-xl font-headline font-bold text-foreground">Dr. X</CardTitle>
-      </CardHeader>
-      
-      <CardContent className="flex flex-col flex-1 min-h-0 p-0">
-          <ScrollArea className="flex-1 px-6 pt-6">
-              <div className="flex flex-col gap-6">
-              {messages.length === 1 && !isLoading && (
-                <div className="flex flex-col items-center justify-center text-center text-muted-foreground h-full p-8">
-                  <MessageSquare className="w-16 h-16 mb-4" />
-                  <p className="text-lg">Faça qualquer pergunta sobre a instalação do Quickshifter Xtreme.</p>
-                  <p>Você também pode enviar uma foto para análise.</p>
+    <div className="grid md:grid-cols-2 gap-8 items-start">
+      <Card className="w-full mx-auto flex flex-col h-[75vh] bg-card border border-border">
+        <CardHeader className="flex flex-row items-center gap-3">
+            <Bot className="w-6 h-6 text-primary"/>
+            <CardTitle className="text-xl font-headline font-bold text-foreground">Dr. X</CardTitle>
+        </CardHeader>
+        
+        <CardContent className="flex flex-col flex-1 min-h-0 p-0">
+            <ScrollArea className="flex-1 px-6 pt-6">
+                <div className="flex flex-col gap-6">
+                {messages.length === 1 && !isLoading && (
+                  <div className="flex flex-col items-center justify-center text-center text-muted-foreground h-full p-8">
+                    <MessageSquare className="w-16 h-16 mb-4" />
+                    <p className="text-lg">Faça qualquer pergunta sobre a instalação do Quickshifter Xtreme.</p>
+                    <p>Você também pode enviar uma foto para análise.</p>
+                  </div>
+                )}
+                {messages.map((message) => (
+                    <div
+                    key={message.id}
+                    className={cn(
+                        "flex items-start gap-4",
+                        message.role === "user" ? "justify-end" : "justify-start"
+                    )}
+                    >
+                    {message.role === "assistant" && (
+                        <Avatar className="w-10 h-10 border-2 border-primary bg-background">
+                        <AvatarFallback><Bot className="text-primary"/></AvatarFallback>
+                        </Avatar>
+                    )}
+                    <div className={cn("max-w-md rounded-lg p-3 shadow-md", message.role === "user" ? "bg-primary text-primary-foreground" : "bg-muted")}>
+                        {message.image && (
+                            <div className="mb-2">
+                                <Image
+                                    data-ai-hint="motorcycle engine"
+                                    src={message.image}
+                                    alt="Foto da instalação"
+                                    width={300}
+                                    height={300}
+                                    className="rounded-lg object-cover"
+                                />
+                            </div>
+                        )}
+                        <p className="whitespace-pre-wrap text-sm">{message.text}</p>
+                    </div>
+                    {message.role === "user" && (
+                        <Avatar className="w-10 h-10">
+                        <AvatarFallback><User /></AvatarFallback>
+                        </Avatar>
+                    )}
+                    </div>
+                ))}
+                {isLoading && (
+                    <div className="flex items-start gap-4 justify-start">
+                    <Avatar className="w-10 h-10 border-2 border-primary bg-background">
+                        <AvatarFallback><Bot className="text-primary" /></AvatarFallback>
+                        </Avatar>
+                        <div className="max-w-md bg-muted shadow-md rounded-lg p-4 flex items-center justify-center">
+                            <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                        </div>
+                    </div>
+                )}
+                <div ref={messagesEndRef} />
                 </div>
-              )}
-              {messages.map((message) => (
-                  <div
-                  key={message.id}
-                  className={cn(
-                      "flex items-start gap-4",
-                      message.role === "user" ? "justify-end" : "justify-start"
-                  )}
-                  >
-                  {message.role === "assistant" && (
-                      <Avatar className="w-10 h-10 border-2 border-primary bg-background">
-                      <AvatarFallback><Bot className="text-primary"/></AvatarFallback>
-                      </Avatar>
-                  )}
-                  <div className={cn("max-w-md rounded-lg p-3 shadow-md", message.role === "user" ? "bg-primary text-primary-foreground" : "bg-muted")}>
-                      {message.image && (
-                          <div className="mb-2">
-                              <Image
-                                  data-ai-hint="motorcycle engine"
-                                  src={message.image}
-                                  alt="Foto da instalação"
-                                  width={300}
-                                  height={300}
-                                  className="rounded-lg object-cover"
-                              />
-                          </div>
-                      )}
-                      <p className="whitespace-pre-wrap text-sm">{message.text}</p>
-                  </div>
-                  {message.role === "user" && (
-                      <Avatar className="w-10 h-10">
-                      <AvatarFallback><User /></AvatarFallback>
-                      </Avatar>
-                  )}
-                  </div>
-              ))}
-              {isLoading && (
-                  <div className="flex items-start gap-4 justify-start">
-                  <Avatar className="w-10 h-10 border-2 border-primary bg-background">
-                      <AvatarFallback><Bot className="text-primary" /></AvatarFallback>
-                      </Avatar>
-                      <div className="max-w-md bg-muted shadow-md rounded-lg p-4 flex items-center justify-center">
-                          <Loader2 className="h-6 w-6 animate-spin text-primary" />
-                      </div>
-                  </div>
-              )}
-              <div ref={messagesEndRef} />
-              </div>
-          </ScrollArea>
-          
-          <div className="p-4 border-t border-border bg-card rounded-b-lg">
-              {imagePreview && !hasNoCredits && (
-              <div className="p-2 relative w-24">
-                  <Image src={imagePreview} alt="Pré-visualização" width={80} height={80} className="rounded-md object-cover" />
-                  <Button type="button" variant="destructive" size="icon" onClick={() => setImagePreview(null)} className="absolute -top-2 -right-2 h-6 w-6 rounded-full">
-                      <XIcon className="h-4 w-4" />
-                  </Button>
-              </div>
-              )}
-              {hasNoCredits ? (
-                <div className="text-center text-sm text-muted-foreground p-4 bg-muted rounded-md flex flex-col items-center gap-4">
-                  <AlertTriangle className="w-8 h-8 text-destructive" />
-                  <p>Você não tem mais créditos disponíveis.</p>
-                  <Button onClick={onBuyCredits}>Comprar Mais Créditos</Button>
+            </ScrollArea>
+            
+            <div className="p-4 border-t border-border bg-card rounded-b-lg">
+                {imagePreview && !hasNoCredits && (
+                <div className="p-2 relative w-24">
+                    <Image src={imagePreview} alt="Pré-visualização" width={80} height={80} className="rounded-md object-cover" />
+                    <Button type="button" variant="destructive" size="icon" onClick={() => setImagePreview(null)} className="absolute -top-2 -right-2 h-6 w-6 rounded-full">
+                        <XIcon className="h-4 w-4" />
+                    </Button>
                 </div>
-              ) : (
-                <form ref={formRef} onSubmit={handleSubmit} className="flex items-center gap-2 relative">
-                  <Button type="button" variant="ghost" size="icon" onClick={handleImageSelect} disabled={isLoading}>
-                      <ImageIcon className="w-5 h-5" />
-                      <span className="sr-only">Enviar Imagem</span>
-                  </Button>
-                  <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" className="hidden" />
-                  
-                  <Input
-                      type="text"
-                      value={input}
-                      onChange={(e) => setInput(e.target.value)}
-                      placeholder={isListening ? "Ouvindo..." : "Digite sua pergunta..."}
-                      autoComplete="off"
-                      disabled={isLoading}
-                      className="flex-1 bg-background pr-24"
-                  />
+                )}
+                {hasNoCredits ? (
+                  <div className="text-center text-sm text-muted-foreground p-4 bg-muted rounded-md flex flex-col items-center gap-4">
+                    <AlertTriangle className="w-8 h-8 text-destructive" />
+                    <p>Você não tem mais créditos disponíveis.</p>
+                    <Button onClick={onBuyCredits}>Comprar Mais Créditos</Button>
+                  </div>
+                ) : (
+                  <form ref={formRef} onSubmit={handleSubmit} className="flex items-center gap-2 relative">
+                    <Button type="button" variant="ghost" size="icon" onClick={handleImageSelect} disabled={isLoading}>
+                        <ImageIcon className="w-5 h-5" />
+                        <span className="sr-only">Enviar Imagem</span>
+                    </Button>
+                    <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" className="hidden" />
+                    
+                    <Input
+                        type="text"
+                        value={input}
+                        onChange={(e) => setInput(e.target.value)}
+                        placeholder={isListening ? "Ouvindo..." : "Digite sua pergunta..."}
+                        autoComplete="off"
+                        disabled={isLoading}
+                        className="flex-1 bg-background pr-24"
+                    />
 
-                  <div className="absolute right-1 flex items-center">
-                      <Button type="button" variant="ghost" size="icon" onClick={handleMicClick} disabled={isLoading || !recognitionRef.current} className={cn(isListening && "text-primary")}>
-                          <Mic className="w-5 h-5" />
-                          <span className="sr-only">{isListening ? "Parar de ouvir" : "Ouvir"}</span>
-                      </Button>
-                      <Button type="submit" size="icon" disabled={isLoading || (!input.trim() && !imagePreview)} className="bg-primary hover:bg-primary/90 text-primary-foreground disabled:bg-primary/50 disabled:text-primary-foreground/50">
-                          <Send className="w-5 h-5" />
-                          <span className="sr-only">Enviar</span>
-                      </Button>
-                  </div>
-                </form>
-              )}
-          </div>
-      </CardContent>
-    </Card>
+                    <div className="absolute right-1 flex items-center">
+                        <Button type="button" variant="ghost" size="icon" onClick={handleMicClick} disabled={isLoading || !recognitionRef.current} className={cn(isListening ? "text-primary" : "")}>
+                            <Mic className="w-5 h-5" />
+                            <span className="sr-only">{isListening ? "Parar de ouvir" : "Ouvir"}</span>
+                        </Button>
+                        <Button type="submit" size="icon" disabled={isLoading || (!input.trim() && !imagePreview)} className="bg-primary hover:bg-primary/90 text-primary-foreground disabled:bg-primary/50 disabled:text-primary-foreground/50">
+                            <Send className="w-5 h-5" />
+                            <span className="sr-only">Enviar</span>
+                        </Button>
+                    </div>
+                  </form>
+                )}
+            </div>
+        </CardContent>
+      </Card>
+      <InstallationGuide />
+    </div>
   );
 }
