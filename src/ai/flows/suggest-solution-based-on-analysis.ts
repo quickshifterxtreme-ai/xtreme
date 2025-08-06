@@ -31,7 +31,7 @@ export type SuggestSolutionBasedOnAnalysisInput = z.infer<typeof SuggestSolution
 
 const SuggestSolutionBasedOnAnalysisOutputSchema = z.object({
   suggestedSolution: z.string().describe('The suggested solution or course of action based on the analysis.'),
-  imageUrl: z.string().url().optional().describe('An optional URL of an image to illustrate the response.'),
+  imageUrl: z.string().optional().describe('An optional URL of an image to illustrate the response.'),
   audioDataUri: z.string().describe('The audio data URI of the suggested solution.'),
 });
 export type SuggestSolutionBasedOnAnalysisOutput = z.infer<typeof SuggestSolutionBasedOnAnalysisOutputSchema>;
@@ -45,7 +45,7 @@ const prompt = ai.definePrompt({
   input: {schema: SuggestSolutionBasedOnAnalysisInputSchema},
   output: {schema: z.object({
     suggestedSolution: z.string().describe('The suggested solution or course of action based on the analysis.'),
-    imageUrl: z.string().url().optional().describe('An optional URL of an image to illustrate the response.'),
+    imageUrl: z.string().optional().describe('An optional URL of an image to illustrate the response.'),
   })},
   prompt: `Você é o Dr. X, um assistente de IA especialista em fornecer soluções para problemas de instalação do Quickshifter Xtreme em motos.
 Sua única função é ajudar com a instalação. Com base na análise da IA, na descrição do problema pelo usuário e no histórico da conversa, sugira o melhor curso de ação ou a solução mais apropriada.
