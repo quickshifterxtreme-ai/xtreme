@@ -41,7 +41,7 @@ export default function InstallationAssistant() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
-  // useEffect(scrollToBottom, [messages, isLoading]);
+  useEffect(scrollToBottom, [messages, isLoading]);
 
   const handleImageSelect = () => {
     if (fileInputRef.current) {
