@@ -19,7 +19,6 @@ const MessageSchema = z.object({
 });
 
 const SuggestSolutionBasedOnAnalysisInputSchema = z.object({
-  analysis: z.string().describe("The AI analysis of the Quickshifter Xtreme installation image or video."),
   userDescription: z.string().describe('The user provided description of the installation or problem.'),
   mediaDataUri: z.string().optional().describe(
     "A photo or video of the installation, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
@@ -50,7 +49,8 @@ const prompt = ai.definePrompt({
   output: {schema: TextSolutionOutputSchema},
   model: 'googleai/gemini-1.5-pro-latest',
   prompt: `Você é o Dr. X, um assistente de IA especialista em fornecer soluções para problemas de instalação do Quickshifter Xtreme em motos.
-Sua única função é ajudar com a instalação. Com base na análise da IA, na descrição do problema pelo usuário e no histórico da conversa, sugira o melhor curso de ação ou a solução mais apropriada.
+Sua única função é ajudar com a instalação. Com base na descrição do problema pelo usuário, no histórico da conversa e, se fornecida, na análise da imagem, sugira o melhor curso de ação ou a solução mais apropriada.
+Se uma imagem for fornecida, comece por analisá-la em busca de erros de instalação ou melhorias. Em seguida, use essa análise para informar sua sugestão.
 Lembre-se do que foi dito anteriormente para fornecer respostas contextuais e não pedir informações que já foram fornecidas.
 Se o usuário perguntar sobre qualquer outro tópico, responda educadamente que você só pode ajudar com a instalação do Quickshifter Xtreme.
 Responda sempre em português.
@@ -89,14 +89,13 @@ Histórico da Conversa:
 {{/each}}
 {{/if}}
 
-AI Analysis: {{{analysis}}}
 User Description: {{{userDescription}}}
 
 {{#if mediaDataUri}}
 Image/Video: {{media url=mediaDataUri}}
 {{/if}}
 
-Sugira uma solução com base no conhecimento acima e no histórico da conversa:
+Sugira uma solução com base no conhecimento acima, no histórico da conversa e na imagem (se houver):
 `,
 });
 
@@ -124,7 +123,6 @@ const getSolutionAndSpeechFlow = ai.defineFlow(
   },
   async (input) => {
     const textSolution = await suggestSolutionTextFlow({
-        analysis: input.analysis,
         userDescription: input.userDescription,
         mediaDataUri: input.mediaDataUri,
         history: input.history,

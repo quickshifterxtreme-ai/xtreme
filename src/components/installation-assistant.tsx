@@ -1,7 +1,6 @@
 
 "use client";
 
-import { analyzeInstallationImage } from "@/ai/flows/analyze-installation-image";
 import { suggestSolutionBasedOnAnalysis } from "@/ai/flows/suggest-solution-based-on-analysis";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -105,17 +104,10 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
 
     const conversationHistory = currentMessages
       .filter(msg => msg.id !== 'initial-message')
-      .map(({ role, text }) => ({ role: role === 'user' ? 'user' : 'assistant', text }));
+      .map(({ role, text }) => ({ role: role === 'user' ? 'assistant' : 'user', text }));
 
     try {
-      let analysis = "Nenhuma imagem fornecida.";
-      if (userMessage.image) {
-        const analysisResult = await analyzeInstallationImage({ photoDataUri: userMessage.image });
-        analysis = analysisResult.analysisResult;
-      }
-      
       const solution = await suggestSolutionBasedOnAnalysis({
-        analysis: analysis,
         userDescription: userMessage.text,
         mediaDataUri: userMessage.image,
         history: conversationHistory.slice(0, -1),
