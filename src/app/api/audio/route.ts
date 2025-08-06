@@ -4,11 +4,13 @@
  */
 'use server';
 
-import {
-  textToSpeech,
-  textToSpeechInputSchema,
-} from '@/ai/flows/text-to-speech';
+import {textToSpeech} from '@/ai/flows/text-to-speech';
 import {NextRequest, NextResponse} from 'next/server';
+import {z} from 'zod';
+
+const textToSpeechInputSchema = z.object({
+  text: z.string(),
+});
 
 export async function POST(req: NextRequest) {
   // Validate the request body against the input schema.
