@@ -8,13 +8,11 @@ import {ai} from '@/ai/genkit';
 import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'zod';
 
-// Define the input schema for the text-to-speech flow.
 const textToSpeechInputSchema = z.object({
   text: z.string(),
 });
 type TextToSpeechInput = z.infer<typeof textToSpeechInputSchema>;
 
-// Define the output schema for the text-to-speech flow.
 const textToSpeechOutputSchema = z.object({
   audioSrc: z.string(),
 });
