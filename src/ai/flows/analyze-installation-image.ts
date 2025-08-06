@@ -36,9 +36,10 @@ const analyzeInstallationImagePrompt = ai.definePrompt({
   name: 'analyzeInstallationImagePrompt',
   input: {schema: AnalyzeInstallationImageInputSchema},
   output: {schema: AnalyzeInstallationImageOutputSchema},
-  prompt: `You are an expert AI assistant for analyzing Quickshifter Xtreme installations.
-  Analyze the provided image and provide feedback on any errors or areas for improvement.
-  Be specific and provide clear instructions on how to correct any issues.
+  prompt: `Você é um assistente de IA especialista em analisar instalações do Quickshifter Xtreme.
+  Analise a imagem fornecida e forneça feedback sobre quaisquer erros ou áreas para melhoria.
+  Seja específico e forneça instruções claras sobre como corrigir quaisquer problemas.
+  Responda sempre em português.
 
   Image: {{media url=photoDataUri}}
   `,

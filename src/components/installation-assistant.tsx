@@ -125,7 +125,8 @@ export default function InstallationAssistant() {
   };
 
   return (
-    <div className={cn("w-full max-w-full transition-all duration-300", isOpen ? "h-[85vh]" : "h-auto")}>
+    <div className="fixed inset-0 z-20 flex justify-center items-end p-4 pointer-events-none">
+      <Card className={cn("pointer-events-auto w-full max-w-2xl h-[85vh] flex flex-col transition-all duration-300", isOpen ? "h-[85vh]" : "h-auto")}>
         <div className="flex flex-col w-full h-full bg-card shadow-2xl rounded-lg overflow-hidden">
             <header className="flex items-center justify-between p-4 border-b border-border cursor-pointer" onClick={() => setIsOpen(!isOpen)}>
                 <div className="flex items-center gap-3">
@@ -202,7 +203,7 @@ export default function InstallationAssistant() {
                 <footer className="p-4 border-t border-border bg-card rounded-b-lg">
                     {imagePreview && (
                     <div className="p-2 relative w-24">
-                        <Image src={imagePreview} alt="Preview" width={80} height={80} className="rounded-md object-cover" />
+                        <Image src={imagePreview} alt="Pré-visualização" width={80} height={80} className="rounded-md object-cover" />
                         <Button type="button" variant="destructive" size="icon" onClick={() => setImagePreview(null)} className="absolute top-0 right-0 h-6 w-6 rounded-full">
                             <XIcon className="h-4 w-4" />
                         </Button>
@@ -211,7 +212,7 @@ export default function InstallationAssistant() {
                     <form onSubmit={handleSubmit} className="flex items-center gap-2 relative">
                     <Button type="button" variant="ghost" size="icon" onClick={handleImageSelect} disabled={isLoading} className="text-muted-foreground">
                         <ImageIcon className="w-5 h-5" />
-                        <span className="sr-only">Upload Image</span>
+                        <span className="sr-only">Enviar Imagem</span>
                     </Button>
                     <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" className="hidden" />
                     
@@ -227,12 +228,13 @@ export default function InstallationAssistant() {
                     
                     <Button type="submit" size="icon" disabled={isLoading || (!input.trim() && !imagePreview)} className="absolute right-1 bg-primary hover:bg-primary/90">
                         <Send className="w-5 h-5" />
-                        <span className="sr-only">Send</span>
+                        <span className="sr-only">Enviar</span>
                     </Button>
                     </form>
                 </footer>
             </div>
         </div>
+      </Card>
     </div>
   );
 }

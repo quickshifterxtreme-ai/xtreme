@@ -32,7 +32,7 @@ const prompt = ai.definePrompt({
   name: 'suggestSolutionBasedOnAnalysisPrompt',
   input: {schema: SuggestSolutionBasedOnAnalysisInputSchema},
   output: {schema: SuggestSolutionBasedOnAnalysisOutputSchema},
-  prompt: `You are an AI assistant specializing in providing solutions for Quickshifter Xtreme installation issues. Based on the AI analysis and the user's description of the problem, suggest the best course of action or the most appropriate solution.
+  prompt: `Você é um assistente de IA especializado em fornecer soluções para problemas de instalação do Quickshifter Xtreme. Com base na análise da IA e na descrição do problema pelo usuário, sugira o melhor curso de ação ou a solução mais apropriada. Responda sempre em português.
 
 AI Analysis: {{{analysis}}}
 User Description: {{{userDescription}}}
@@ -41,7 +41,7 @@ User Description: {{{userDescription}}}
 Image/Video: {{media url=mediaDataUri}}
 {{/if}}
 
-Suggest a solution:
+Sugira uma solução:
 `,
 });
 
