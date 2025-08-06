@@ -10,7 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { GoogleGenerativeAI } from "@google/generative-ai";
-import { Bot, Image as ImageIcon, Loader2, MessageSquare, Mic, Send, User, X as XIcon, AlertTriangle, Wrench } from "lucide-react";
+import { Bot, Image as ImageIcon, Loader2, MessageSquare, Mic, Send, User, X as XIcon, AlertTriangle, Wrench, Volume2 } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import InstallationGuide from "./installation-guide";
@@ -71,10 +71,12 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isListening, setIsListening] = useState(false);
+  const [audioLoadingId, setAudioLoadingId] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const speechTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const { toast } = useToast();
 
   const scrollToBottom = () => {
@@ -120,6 +122,60 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
 4.  **Se houver uma imagem,** comece sua resposta descrevendo os componentes relevantes que você identifica e, em seguida, relacione-os ao problema do usuário.
 5.  **Mantenha-se sempre no personagem Dr. X.**`;
   };
+
+  const handleTextToSpeech = async (text: string, messageId: string) => {
+    if (audioRef.current && !audioRef.current.paused) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+      setAudioLoadingId(null);
+      return;
+    }
+  
+    setAudioLoadingId(messageId);
+    try {
+      const ttsResponse = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${API_KEY}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: "models/gemini-2.5-flash-preview-tts",
+          prompt: text,
+          config: {
+            responseModalities: ["AUDIO"],
+            speechConfig: {
+              voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Algenib' } },
+            },
+          },
+        }),
+      });
+  
+      if (!ttsResponse.ok) {
+        throw new Error('Falha ao gerar áudio. ' + (await ttsResponse.text()));
+      }
+  
+      const ttsData = await ttsResponse.json();
+      const audioContent = ttsData.message.content[0].media.content;
+      const audioSrc = `data:audio/wav;base64,${audioContent}`;
+  
+      if (audioRef.current) {
+        audioRef.current.src = audioSrc;
+      } else {
+        audioRef.current = new Audio(audioSrc);
+      }
+      
+      audioRef.current.play();
+      audioRef.current.onended = () => setAudioLoadingId(null);
+  
+    } catch (error) {
+      console.error("Erro no Text-to-Speech:", error);
+      toast({
+        title: "Erro de Áudio",
+        description: `Não foi possível gerar a resposta em áudio.`,
+        variant: "destructive",
+      });
+      setAudioLoadingId(null);
+    }
+  };
+
 
   const handleSubmit = async (e?: FormEvent, textContent?: string) => {
     e?.preventDefault();
@@ -368,7 +424,25 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
                                         />
                                     </div>
                                 )}
-                                <p className="whitespace-pre-wrap text-sm">{message.text}</p>
+                                <div className="flex items-center justify-between gap-4">
+                                  <p className="whitespace-pre-wrap text-sm">{message.text}</p>
+                                  {message.role === 'assistant' && (
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    onClick={() => handleTextToSpeech(message.text, message.id)}
+                                    className="text-muted-foreground hover:text-foreground shrink-0"
+                                    disabled={audioLoadingId !== null && audioLoadingId !== message.id}
+                                    >
+                                    {audioLoadingId === message.id ? (
+                                      <Loader2 className="h-5 w-5 animate-spin" />
+                                    ) : (
+                                      <Volume2 className="h-5 w-5" />
+                                    )}
+                                    <span className="sr-only">Ouvir mensagem</span>
+                                  </Button>
+                                )}
+                                </div>
                             </div>
                             {message.role === "user" && (
                                 <Avatar className="w-10 h-10">
@@ -442,3 +516,5 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
     </Tabs>
   );
 }
+
+    
