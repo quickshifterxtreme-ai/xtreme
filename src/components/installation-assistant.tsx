@@ -49,7 +49,11 @@ export default function InstallationAssistant() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
-  useEffect(scrollToBottom, [messages, isLoading]);
+  useEffect(() => {
+    if (messages.length > 1 || isLoading) {
+      scrollToBottom();
+    }
+  }, [messages, isLoading]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -269,7 +273,7 @@ export default function InstallationAssistant() {
                         <Mic className="w-5 h-5" />
                         <span className="sr-only">{isListening ? "Parar de ouvir" : "Ouvir"}</span>
                     </Button>
-                    <Button type="submit" size="icon" disabled={isLoading || (!input.trim() && !imagePreview)} className="bg-primary hover:bg-primary/90">
+                    <Button type="submit" size="icon" disabled={isLoading || (!input.trim() && !imagePreview)} className="bg-primary hover:bg-primary/90 text-primary-foreground disabled:bg-primary/50 disabled:text-primary-foreground/50">
                         <Send className="w-5 h-5" />
                         <span className="sr-only">Enviar</span>
                     </Button>
