@@ -4,7 +4,7 @@ import { AlertCircle, Wrench, Zap, Info } from "lucide-react";
 
 const InstallationGuide = () => {
   return (
-    <Card className="hidden md:flex md:flex-col h-[75vh] bg-card border-border">
+    <Card className="flex flex-col h-full bg-card border-border">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-xl font-headline font-bold text-foreground">
           <Wrench className="w-6 h-6 text-primary" />
