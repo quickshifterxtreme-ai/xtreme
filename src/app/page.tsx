@@ -35,7 +35,7 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-black text-foreground">
       <div className="flex flex-col min-h-screen">
-        <header className="sticky top-0 bg-background/80 backdrop-blur-sm p-4 sm:p-6 lg:p-8 z-10 flex items-center gap-4 border-b border-border">
+        <header className="p-4 sm:p-6 lg:p-8 flex items-center gap-4 border-b border-border">
           <X className="w-8 h-8 text-primary" />
           <h1 className="text-3xl font-bold font-headline text-primary">Xtreme Quickshifter AI Assist</h1>
         </header>
