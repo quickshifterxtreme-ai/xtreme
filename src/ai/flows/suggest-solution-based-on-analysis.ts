@@ -1,6 +1,7 @@
+
 'use server';
 /**
- * @fileOverview This file defines a Genkit flow to suggest the best course of action or solution based on the AI's analysis of an image or video of a Quickshifter Xtreme installation.
+ * @fileOverview This file defines a function to suggest the best course of action or solution based on the AI's analysis of an image or video of a Quickshifter Xtreme installation.
  * It also converts the suggested solution to speech.
  *
  * - suggestSolutionBasedOnAnalysis - An exported function that takes the input and returns the suggested solution and its audio.
@@ -8,9 +9,9 @@
  * - SuggestSolutionBasedOnAnalysisOutput - The output type for the suggestSolutionBasedOnAnalysis function.
  */
 
-import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import { z } from 'zod';
 import { textToSpeech } from './text-to-speech';
+import { visionModel } from '@/lib/firebase';
 
 
 const MessageSchema = z.object({
@@ -34,21 +35,7 @@ const SuggestSolutionBasedOnAnalysisOutputSchema = z.object({
 export type SuggestSolutionBasedOnAnalysisOutput = z.infer<typeof SuggestSolutionBasedOnAnalysisOutputSchema>;
 
 
-const TextSolutionOutputSchema = z.object({
-    suggestedSolution: z.string().describe('The suggested solution or course of action based on the analysis.'),
-});
-
-
-export async function suggestSolutionBasedOnAnalysis(input: SuggestSolutionBasedOnAnalysisInput): Promise<SuggestSolutionBasedOnAnalysisOutput> {
-  return getSolutionAndSpeechFlow(input);
-}
-
-const prompt = ai.definePrompt({
-  name: 'suggestSolutionBasedOnAnalysisPrompt',
-  input: {schema: SuggestSolutionBasedOnAnalysisInputSchema},
-  output: {schema: TextSolutionOutputSchema},
-  model: 'googleai/gemini-1.5-pro-latest',
-  prompt: `Você é o Dr. X, um assistente de IA especialista em fornecer soluções para problemas de instalação do Quickshifter Xtreme em motos.
+const PROMPT = `Você é o Dr. X, um assistente de IA especialista em fornecer soluções para problemas de instalação do Quickshifter Xtreme em motos.
 Sua única função é ajudar com a instalação. Com base na descrição do problema pelo usuário, no histórico da conversa e, se fornecida, na análise da imagem, sugira o melhor curso de ação ou a solução mais apropriada.
 
 **Processo de Análise de Imagem:**
@@ -86,43 +73,54 @@ Base de Conhecimento do Quickshifter Xtreme:
     *   Use o chicote específico para o modelo e montadora da moto. Usar um chicote de outra marca/modelo pode danificar a ECU, pois o lado do fio positivo na bobina pode ser diferente.
     *   Ao adquirir um produto usado, certifique-se de que é para a sua moto.
     *   O sistema se alimenta com 12V do fio amarelo do chicote (que vem do pós-chave da moto) e envia o sinal para as bobinas pelo fio azul.
+`;
 
-{{#if history}}
-Histórico da Conversa:
-{{#each history}}
-- {{role}}: {{text}}
-{{/each}}
-{{/if}}
+function buildPrompt(input: SuggestSolutionBasedOnAnalysisInput) {
+    let fullPrompt = PROMPT;
 
-User Description: {{{userDescription}}}
+    if (input.history && input.history.length > 0) {
+        const historyText = input.history.map(m => `- ${m.role}: ${m.text}`).join('\n');
+        fullPrompt += `\n\nHistórico da Conversa:\n${historyText}`;
+    }
 
-{{#if mediaDataUri}}
-Image/Video: {{media url=mediaDataUri}}
-{{/if}}
-
-Sugira uma solução com base no conhecimento acima, no histórico da conversa e na imagem (se houver):
-`,
-});
-
-
-const getSolutionAndSpeechFlow = ai.defineFlow(
-  {
-    name: 'getSolutionAndSpeechFlow',
-    inputSchema: SuggestSolutionBasedOnAnalysisInputSchema,
-    outputSchema: SuggestSolutionBasedOnAnalysisOutputSchema,
-  },
-  async (input) => {
-    const { output: textSolution } = await prompt(input);
+    fullPrompt += `\n\nUser Description: ${input.userDescription}`;
     
-    if (!textSolution?.suggestedSolution) {
+    return fullPrompt;
+}
+
+async function dataUriToGenerativePart(dataUri: string) {
+    const [header, base64] = dataUri.split(',');
+    const mimeType = header.split(':')[1].split(';')[0];
+    return {
+        inlineData: {
+            data: base64,
+            mimeType,
+        },
+    };
+}
+
+
+export async function suggestSolutionBasedOnAnalysis(input: SuggestSolutionBasedOnAnalysisInput): Promise<SuggestSolutionBasedOnAnalysisOutput> {
+    const promptText = buildPrompt(input);
+
+    let result;
+    if (input.mediaDataUri) {
+        const imagePart = await dataUriToGenerativePart(input.mediaDataUri);
+        result = await visionModel.generateContent([promptText, imagePart]);
+    } else {
+        result = await visionModel.generateContent(promptText);
+    }
+    
+    const suggestedSolution = result.response.text();
+    
+    if (!suggestedSolution) {
         throw new Error('No solution suggested.');
     }
 
-    const audioOutput = await textToSpeech(textSolution.suggestedSolution);
+    const audioOutput = await textToSpeech(suggestedSolution);
 
     return {
-        suggestedSolution: textSolution.suggestedSolution,
+        suggestedSolution: suggestedSolution,
         audioDataUri: audioOutput.audioDataUri,
     };
-  }
-);
+}

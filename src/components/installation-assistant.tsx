@@ -1,7 +1,7 @@
 
 "use client";
 
-import { suggestSolutionBasedOnAnalysis } from "@/ai/flows/suggest-solution-based-on-analysis";
+import { suggestSolutionBasedOnAnalysis, SuggestSolutionBasedOnAnalysisInput } from "@/ai/flows/suggest-solution-based-on-analysis";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -104,14 +104,16 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
 
     const conversationHistory = currentMessages
       .filter(msg => msg.id !== 'initial-message')
-      .map(({ role, text }) => ({ role: role === 'user' ? 'assistant' : 'user', text }));
+      .map(({ role, text }) => ({ role, text: text || '' }));
 
     try {
-      const solution = await suggestSolutionBasedOnAnalysis({
+      const apiInput: SuggestSolutionBasedOnAnalysisInput = {
         userDescription: userMessage.text,
         mediaDataUri: userMessage.image,
         history: conversationHistory.slice(0, -1),
-      });
+      };
+
+      const solution = await suggestSolutionBasedOnAnalysis(apiInput);
       
       const assistantMessage: Message = {
         id: (Date.now() + 1).toString(),
