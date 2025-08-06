@@ -9,10 +9,9 @@
  * - SuggestSolutionBasedOnAnalysisOutput - The output type for the suggestSolutionBasedOnAnalysis function.
  */
 
-import { z } from 'zod';
-import { textToSpeech } from './text-to-speech';
-import { visionModel } from '@/lib/firebase';
-
+import {z} from 'genkit';
+import {ai} from '../genkit';
+import {textToSpeech} from './text-to-speech';
 
 const MessageSchema = z.object({
   role: z.enum(['user', 'assistant']),
@@ -20,20 +19,35 @@ const MessageSchema = z.object({
 });
 
 const SuggestSolutionBasedOnAnalysisInputSchema = z.object({
-  userDescription: z.string().describe('The user provided description of the installation or problem.'),
-  mediaDataUri: z.string().optional().describe(
-    "A photo or video of the installation, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
-  ),
-  history: z.array(MessageSchema).optional().describe('The conversation history.'),
+  userDescription: z
+    .string()
+    .describe('The user provided description of the installation or problem.'),
+  mediaDataUri: z
+    .string()
+    .optional()
+    .describe(
+      "A photo or video of the installation, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
+    ),
+  history: z
+    .array(MessageSchema)
+    .optional()
+    .describe('The conversation history.'),
 });
-export type SuggestSolutionBasedOnAnalysisInput = z.infer<typeof SuggestSolutionBasedOnAnalysisInputSchema>;
+export type SuggestSolutionBasedOnAnalysisInput = z.infer<
+  typeof SuggestSolutionBasedOnAnalysisInputSchema
+>;
 
 const SuggestSolutionBasedOnAnalysisOutputSchema = z.object({
-  suggestedSolution: z.string().describe('The suggested solution or course of action based on the analysis.'),
+  suggestedSolution: z
+    .string()
+    .describe(
+      'The suggested solution or course of action based on the analysis.'
+    ),
   audioDataUri: z.string().describe('The audio data URI of the suggested solution.'),
 });
-export type SuggestSolutionBasedOnAnalysisOutput = z.infer<typeof SuggestSolutionBasedOnAnalysisOutputSchema>;
-
+export type SuggestSolutionBasedOnAnalysisOutput = z.infer<
+  typeof SuggestSolutionBasedOnAnalysisOutputSchema
+>;
 
 const PROMPT = `Você é o Dr. X, um assistente de IA especialista em fornecer soluções para problemas de instalação do Quickshifter Xtreme em motos.
 Sua única função é ajudar com a instalação. Com base na descrição do problema pelo usuário, no histórico da conversa e, se fornecida, na análise da imagem, sugira o melhor curso de ação ou a solução mais apropriada.
@@ -75,52 +89,75 @@ Base de Conhecimento do Quickshifter Xtreme:
     *   O sistema se alimenta com 12V do fio amarelo do chicote (que vem do pós-chave da moto) e envia o sinal para as bobinas pelo fio azul.
 `;
 
-function buildPrompt(input: SuggestSolutionBasedOnAnalysisInput) {
-    let fullPrompt = PROMPT;
+const prompt = ai.definePrompt(
+  {
+    name: 'suggestSolutionPrompt',
+    input: {schema: SuggestSolutionBasedOnAnalysisInputSchema},
+    output: {schema: z.string()},
+    prompt: `
+      ${PROMPT}
 
+      {{#if history}}
+      Histórico da Conversa:
+      {{#each history}}
+      - {{role}}: {{text}}
+      {{/each}}
+      {{/if}}
+
+      User Description: {{{userDescription}}}
+      {{#if mediaDataUri}}
+      Photo: {{media url=mediaDataUri}}
+      {{/if}}
+    `,
+  },
+  async input => {
+    let historySection = '';
     if (input.history && input.history.length > 0) {
-        const historyText = input.history.map(m => `- ${m.role}: ${m.text}`).join('\n');
-        fullPrompt += `\n\nHistórico da Conversa:\n${historyText}`;
+      historySection = `Histórico da Conversa:\n${input.history
+        .map(m => `- ${m.role}: ${m.text}`)
+        .join('\n')}`;
     }
 
-    fullPrompt += `\n\nUser Description: ${input.userDescription}`;
-    
-    return fullPrompt;
-}
+    const fullPrompt = [
+      {text: PROMPT},
+      {text: historySection},
+      {text: `User Description: ${input.userDescription}`},
+    ];
 
-async function dataUriToGenerativePart(dataUri: string) {
-    const [header, base64] = dataUri.split(',');
-    const mimeType = header.split(':')[1].split(';')[0];
-    return {
-        inlineData: {
-            data: base64,
-            mimeType,
-        },
-    };
-}
-
-
-export async function suggestSolutionBasedOnAnalysis(input: SuggestSolutionBasedOnAnalysisInput): Promise<SuggestSolutionBasedOnAnalysisOutput> {
-    const promptText = buildPrompt(input);
-
-    let result;
     if (input.mediaDataUri) {
-        const imagePart = await dataUriToGenerativePart(input.mediaDataUri);
-        result = await visionModel.generateContent([promptText, imagePart]);
-    } else {
-        result = await visionModel.generateContent(promptText);
+      fullPrompt.push({media: {url: input.mediaDataUri}});
     }
-    
-    const suggestedSolution = result.response.text();
-    
+
+    return {
+      prompt: fullPrompt,
+    };
+  }
+);
+
+const getSolutionAndSpeechFlow = ai.defineFlow(
+  {
+    name: 'getSolutionAndSpeechFlow',
+    inputSchema: SuggestSolutionBasedOnAnalysisInputSchema,
+    outputSchema: SuggestSolutionBasedOnAnalysisOutputSchema,
+  },
+  async input => {
+    const {output: suggestedSolution} = await prompt(input);
+
     if (!suggestedSolution) {
-        throw new Error('No solution suggested.');
+      throw new Error('No solution suggested.');
     }
 
     const audioOutput = await textToSpeech(suggestedSolution);
 
     return {
-        suggestedSolution: suggestedSolution,
-        audioDataUri: audioOutput.audioDataUri,
+      suggestedSolution: suggestedSolution,
+      audioDataUri: audioOutput.audioDataUri,
     };
+  }
+);
+
+export async function suggestSolutionBasedOnAnalysis(
+  input: SuggestSolutionBasedOnAnalysisInput
+): Promise<SuggestSolutionBasedOnAnalysisOutput> {
+  return getSolutionAndSpeechFlow(input);
 }

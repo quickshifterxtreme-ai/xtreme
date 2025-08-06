@@ -16,11 +16,3 @@ const firebaseConfig = {
 
 // Initialize FirebaseApp
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
-
-// Initialize the Vertex AI Gemini API backend service
-const ai = getAI(app);
-
-// Create a `GenerativeModel` instance with a model that supports your use case
-export const textModel = getGenerativeModel(ai, { model: "gemini-1.5-pro-latest" });
-export const visionModel = getGenerativeModel(ai, { model: "gemini-1.5-pro-latest" });
-export const ttsModel = getGenerativeModel(ai, { model: "tts-model" });
