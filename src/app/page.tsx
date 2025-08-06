@@ -3,14 +3,23 @@
 
 import InstallationAssistant from "@/components/installation-assistant";
 import { Button } from "@/components/ui/button";
+import { useToast } from "@/hooks/use-toast";
 import Image from "next/image";
 import { useState } from "react";
 
 export default function Home() {
   const [credits, setCredits] = useState(5);
+  const { toast } = useToast();
 
   const handleCreditConsumption = () => {
     setCredits((prevCredits) => (prevCredits > 0 ? prevCredits - 1 : 0));
+  };
+
+  const handleBuyCredits = () => {
+    toast({
+      title: "Função em breve!",
+      description: "A opção de comprar créditos estará disponível em breve.",
+    });
   };
 
   return (
@@ -27,7 +36,7 @@ export default function Home() {
           <div className="flex items-center gap-2">
             <span className="font-mono text-sm text-muted-foreground">{credits} Créditos</span>
           </div>
-          <Button>Comprar Créditos</Button>
+          <Button onClick={handleBuyCredits}>Comprar Créditos</Button>
         </div>
       </header>
 
@@ -35,6 +44,7 @@ export default function Home() {
         <InstallationAssistant 
           credits={credits}
           onCreditConsumed={handleCreditConsumption}
+          onBuyCredits={handleBuyCredits}
         />
       </main>
     </div>

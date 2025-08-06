@@ -1,3 +1,4 @@
+
 "use client";
 
 import { analyzeInstallationImage } from "@/ai/flows/analyze-installation-image";
@@ -9,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
-import { Bot, Image as ImageIcon, Loader2, MessageSquare, Mic, Send, User, X as XIcon } from "lucide-react";
+import { Bot, Image as ImageIcon, Loader2, MessageSquare, Mic, Send, User, X as XIcon, AlertTriangle } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
@@ -36,10 +37,11 @@ declare const window: CustomWindow;
 interface InstallationAssistantProps {
   credits: number;
   onCreditConsumed: () => void;
+  onBuyCredits: () => void;
 }
 
 
-export default function InstallationAssistant({ credits, onCreditConsumed }: InstallationAssistantProps) {
+export default function InstallationAssistant({ credits, onCreditConsumed, onBuyCredits }: InstallationAssistantProps) {
   const [messages, setMessages] = useState<Message[]>([initialMessage]);
   const [input, setInput] = useState("");
   const [imagePreview, setImagePreview] = useState<string | null>(null);
@@ -250,7 +252,7 @@ export default function InstallationAssistant({ credits, onCreditConsumed }: Ins
           </ScrollArea>
           
           <div className="p-4 border-t border-border bg-card rounded-b-lg">
-              {imagePreview && (
+              {imagePreview && !hasNoCredits && (
               <div className="p-2 relative w-24">
                   <Image src={imagePreview} alt="Pré-visualização" width={80} height={80} className="rounded-md object-cover" />
                   <Button type="button" variant="destructive" size="icon" onClick={() => setImagePreview(null)} className="absolute -top-2 -right-2 h-6 w-6 rounded-full">
@@ -258,34 +260,42 @@ export default function InstallationAssistant({ credits, onCreditConsumed }: Ins
                   </Button>
               </div>
               )}
-              <form onSubmit={handleSubmit} className="flex items-center gap-2 relative">
-                <Button type="button" variant="ghost" size="icon" onClick={handleImageSelect} disabled={isLoading || hasNoCredits}>
-                    <ImageIcon className="w-5 h-5" />
-                    <span className="sr-only">Enviar Imagem</span>
-                </Button>
-                <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" className="hidden" />
-                
-                <Input
-                    type="text"
-                    value={input}
-                    onChange={(e) => setInput(e.target.value)}
-                    placeholder={isListening ? "Ouvindo..." : hasNoCredits ? "Você não tem créditos." : "Digite sua pergunta..."}
-                    autoComplete="off"
-                    disabled={isLoading || hasNoCredits}
-                    className="flex-1 bg-background pr-24"
-                />
-
-                <div className="absolute right-1 flex items-center">
-                    <Button type="button" variant="ghost" size="icon" onClick={handleMicClick} disabled={isLoading || !recognitionRef.current || hasNoCredits} className={cn(isListening && "text-primary")}>
-                        <Mic className="w-5 h-5" />
-                        <span className="sr-only">{isListening ? "Parar de ouvir" : "Ouvir"}</span>
-                    </Button>
-                    <Button type="submit" size="icon" disabled={isLoading || (!input.trim() && !imagePreview) || hasNoCredits} className="bg-primary hover:bg-primary/90 text-primary-foreground disabled:bg-primary/50 disabled:text-primary-foreground/50">
-                        <Send className="w-5 h-5" />
-                        <span className="sr-only">Enviar</span>
-                    </Button>
+              {hasNoCredits ? (
+                <div className="text-center text-sm text-muted-foreground p-4 bg-muted rounded-md flex flex-col items-center gap-4">
+                  <AlertTriangle className="w-8 h-8 text-destructive" />
+                  <p>Você não tem mais créditos disponíveis.</p>
+                  <Button onClick={onBuyCredits}>Comprar Mais Créditos</Button>
                 </div>
-              </form>
+              ) : (
+                <form onSubmit={handleSubmit} className="flex items-center gap-2 relative">
+                  <Button type="button" variant="ghost" size="icon" onClick={handleImageSelect} disabled={isLoading}>
+                      <ImageIcon className="w-5 h-5" />
+                      <span className="sr-only">Enviar Imagem</span>
+                  </Button>
+                  <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" className="hidden" />
+                  
+                  <Input
+                      type="text"
+                      value={input}
+                      onChange={(e) => setInput(e.target.value)}
+                      placeholder={isListening ? "Ouvindo..." : "Digite sua pergunta..."}
+                      autoComplete="off"
+                      disabled={isLoading}
+                      className="flex-1 bg-background pr-24"
+                  />
+
+                  <div className="absolute right-1 flex items-center">
+                      <Button type="button" variant="ghost" size="icon" onClick={handleMicClick} disabled={isLoading || !recognitionRef.current} className={cn(isListening && "text-primary")}>
+                          <Mic className="w-5 h-5" />
+                          <span className="sr-only">{isListening ? "Parar de ouvir" : "Ouvir"}</span>
+                      </Button>
+                      <Button type="submit" size="icon" disabled={isLoading || (!input.trim() && !imagePreview)} className="bg-primary hover:bg-primary/90 text-primary-foreground disabled:bg-primary/50 disabled:text-primary-foreground/50">
+                          <Send className="w-5 h-5" />
+                          <span className="sr-only">Enviar</span>
+                      </Button>
+                  </div>
+                </form>
+              )}
           </div>
       </CardContent>
     </Card>
