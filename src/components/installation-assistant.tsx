@@ -20,7 +20,8 @@ interface Message {
   id: string;
   role: "user" | "assistant";
   text: string;
-  image?: string;
+  image?: string; // User uploaded image preview (data URI)
+  imageUrl?: string; // Assistant provided image URL
   audio?: string;
 }
 
@@ -227,6 +228,7 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
         id: (Date.now() + 1).toString(),
         role: "assistant",
         text: solution.suggestedSolution,
+        imageUrl: solution.imageUrl,
         audio: solution.audioDataUri,
       };
       
@@ -296,12 +298,24 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
                                         <Image
                                             data-ai-hint="motorcycle engine"
                                             src={message.image}
-                                            alt="Foto da instalação"
+                                            alt="Foto da instalação do usuário"
                                             width={300}
                                             height={300}
                                             className="rounded-lg object-cover"
                                         />
                                     </div>
+                                )}
+                                {message.imageUrl && (
+                                     <div className="mb-2">
+                                         <Image
+                                             data-ai-hint="motorcycle part"
+                                             src={message.imageUrl}
+                                             alt="Imagem da resposta do assistente"
+                                             width={300}
+                                             height={300}
+                                             className="rounded-lg object-cover"
+                                         />
+                                     </div>
                                 )}
                                 <p className="whitespace-pre-wrap text-sm">{message.text}</p>
                                 {message.role === 'assistant' && message.audio && (

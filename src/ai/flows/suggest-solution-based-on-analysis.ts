@@ -31,6 +31,7 @@ export type SuggestSolutionBasedOnAnalysisInput = z.infer<typeof SuggestSolution
 
 const SuggestSolutionBasedOnAnalysisOutputSchema = z.object({
   suggestedSolution: z.string().describe('The suggested solution or course of action based on the analysis.'),
+  imageUrl: z.string().url().optional().describe('An optional URL of an image to illustrate the response.'),
   audioDataUri: z.string().describe('The audio data URI of the suggested solution.'),
 });
 export type SuggestSolutionBasedOnAnalysisOutput = z.infer<typeof SuggestSolutionBasedOnAnalysisOutputSchema>;
@@ -44,11 +45,13 @@ const prompt = ai.definePrompt({
   input: {schema: SuggestSolutionBasedOnAnalysisInputSchema},
   output: {schema: z.object({
     suggestedSolution: z.string().describe('The suggested solution or course of action based on the analysis.'),
+    imageUrl: z.string().url().optional().describe('An optional URL of an image to illustrate the response.'),
   })},
   prompt: `Você é o Dr. X, um assistente de IA especialista em fornecer soluções para problemas de instalação do Quickshifter Xtreme em motos.
 Sua única função é ajudar com a instalação. Com base na análise da IA, na descrição do problema pelo usuário e no histórico da conversa, sugira o melhor curso de ação ou a solução mais apropriada.
 Lembre-se do que foi dito anteriormente para fornecer respostas contextuais e não pedir informações que já foram fornecidas.
 Se o usuário perguntar sobre qualquer outro tópico, responda educadamente que você só pode ajudar com a instalação do Quickshifter Xtreme.
+Quando apropriado, como ao descrever uma peça específica, forneça a URL de uma imagem para ilustrar a resposta. Você pode usar URLs de placeholder como 'https://placehold.co/600x400.png'.
 Responda sempre em português.
 
 Base de Conhecimento do Quickshifter Xtreme:
@@ -132,6 +135,7 @@ const suggestSolutionBasedOnAnalysisFlow = ai.defineFlow(
   async (input) => {
     const textResponse = await prompt(input);
     const suggestedSolution = textResponse.output?.suggestedSolution;
+    const imageUrl = textResponse.output?.imageUrl;
 
     if (!suggestedSolution) {
       throw new Error('No solution suggested.');
@@ -165,6 +169,7 @@ const suggestSolutionBasedOnAnalysisFlow = ai.defineFlow(
 
     return {
       suggestedSolution: suggestedSolution,
+      imageUrl: imageUrl,
       audioDataUri: `data:audio/wav;base64,${wavBase64}`,
     };
   }
