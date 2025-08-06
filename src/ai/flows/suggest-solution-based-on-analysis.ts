@@ -145,7 +145,7 @@ const suggestSolutionBasedOnAnalysisFlow = ai.defineFlow(
     const audioResponse = await ai.generate({
       model: googleAI.model('gemini-2.5-flash-preview-tts'),
       config: {
-        responseModalities: ['AUDIO', 'TEXT'],
+        responseModalities: ['AUDIO'],
         speechConfig: {
           voiceConfig: {
             prebuiltVoiceConfig: {
