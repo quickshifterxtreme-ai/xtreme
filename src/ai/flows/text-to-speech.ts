@@ -8,15 +8,15 @@ import {ai} from '@/ai/genkit';
 import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'zod';
 
-const textToSpeechInputSchema = z.object({
+export const textToSpeechInputSchema = z.object({
   text: z.string(),
 });
-type TextToSpeechInput = z.infer<typeof textToSpeechInputSchema>;
+export type TextToSpeechInput = z.infer<typeof textToSpeechInputSchema>;
 
-const textToSpeechOutputSchema = z.object({
+export const textToSpeechOutputSchema = z.object({
   audioSrc: z.string(),
 });
-type TextToSpeechOutput = z.infer<typeof textToSpeechOutputSchema>;
+export type TextToSpeechOutput = z.infer<typeof textToSpeechOutputSchema>;
 
 const textToSpeechFlow = ai.defineFlow(
   {
