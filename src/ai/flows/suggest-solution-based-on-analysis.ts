@@ -145,7 +145,6 @@ const suggestSolutionBasedOnAnalysisFlow = ai.defineFlow(
           voiceConfig: {
             prebuiltVoiceConfig: {
               voiceName: 'Algenib',
-              speakingRate: 1.25,
             },
           },
         },
