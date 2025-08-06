@@ -104,21 +104,6 @@ Sugira uma solução com base no conhecimento acima, no histórico da conversa e
 `,
 });
 
-const suggestSolutionTextFlow = ai.defineFlow(
-  {
-    name: 'suggestSolutionTextFlow',
-    inputSchema: SuggestSolutionBasedOnAnalysisInputSchema,
-    outputSchema: TextSolutionOutputSchema,
-  },
-  async (input) => {
-    const {output} = await prompt(input);
-    if (!output) {
-      throw new Error('No text solution generated.');
-    }
-    return output;
-  }
-);
-
 
 const getSolutionAndSpeechFlow = ai.defineFlow(
   {
@@ -127,13 +112,9 @@ const getSolutionAndSpeechFlow = ai.defineFlow(
     outputSchema: SuggestSolutionBasedOnAnalysisOutputSchema,
   },
   async (input) => {
-    const textSolution = await suggestSolutionTextFlow({
-        userDescription: input.userDescription,
-        mediaDataUri: input.mediaDataUri,
-        history: input.history,
-    });
+    const { output: textSolution } = await prompt(input);
     
-    if (!textSolution.suggestedSolution) {
+    if (!textSolution?.suggestedSolution) {
         throw new Error('No solution suggested.');
     }
 
