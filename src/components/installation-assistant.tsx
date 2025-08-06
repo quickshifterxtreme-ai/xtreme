@@ -190,11 +190,16 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
       text: input,
       image: imagePreview || undefined,
     };
-
-    setMessages((prev) => [...prev, userMessage]);
+    
+    const currentMessages = [...messages, userMessage];
+    setMessages(currentMessages);
     setInput("");
     setImagePreview(null);
     setIsLoading(true);
+
+    const conversationHistory = currentMessages
+      .filter(msg => msg.id !== 'initial-message') // Exclude initial message
+      .map(({ role, text }) => ({ role, text })); // Map to the required format
 
     try {
       let solution: { suggestedSolution: string };
@@ -205,11 +210,13 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
           analysis: analysisResult.analysisResult,
           userDescription: userMessage.text,
           mediaDataUri: userMessage.image,
+          history: conversationHistory,
         });
       } else {
         solution = await suggestSolutionBasedOnAnalysis({
           analysis: "Nenhuma imagem fornecida.",
           userDescription: userMessage.text,
+          history: conversationHistory,
         });
       }
       
@@ -335,7 +342,7 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
                         className="flex-1 bg-background"
                     />
 
-                    <Button type="button" variant="ghost" size="icon" onClick={handleMicClick} disabled={isLoading || !recognitionRef.current} className={cn(isListening ? "text-primary" : "")}>
+                    <Button type="button" variant="ghost" size="icon" onClick={handleMicClick} disabled={!recognitionRef.current} className={cn(isListening ? "text-primary" : "", isLoading ? "text-muted-foreground" : "")}>
                         <Mic className="w-5 h-5" />
                         <span className="sr-only">{isListening ? "Parar de ouvir" : "Ouvir"}</span>
                     </Button>

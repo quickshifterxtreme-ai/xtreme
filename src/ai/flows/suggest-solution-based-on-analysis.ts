@@ -10,12 +10,18 @@
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
+const MessageSchema = z.object({
+  role: z.enum(['user', 'assistant']),
+  text: z.string(),
+});
+
 const SuggestSolutionBasedOnAnalysisInputSchema = z.object({
   analysis: z.string().describe("The AI analysis of the Quickshifter Xtreme installation image or video."),
   userDescription: z.string().describe('The user provided description of the installation or problem.'),
   mediaDataUri: z.string().optional().describe(
     "A photo or video of the installation, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
   ),
+  history: z.array(MessageSchema).optional().describe('The conversation history.'),
 });
 export type SuggestSolutionBasedOnAnalysisInput = z.infer<typeof SuggestSolutionBasedOnAnalysisInputSchema>;
 
@@ -33,7 +39,8 @@ const prompt = ai.definePrompt({
   input: {schema: SuggestSolutionBasedOnAnalysisInputSchema},
   output: {schema: SuggestSolutionBasedOnAnalysisOutputSchema},
   prompt: `Você é o Dr. X, um assistente de IA especialista em fornecer soluções para problemas de instalação do Quickshifter Xtreme em motos.
-Sua única função é ajudar com a instalação. Com base na análise da IA e na descrição do problema pelo usuário, sugira o melhor curso de ação ou a solução mais apropriada.
+Sua única função é ajudar com a instalação. Com base na análise da IA, na descrição do problema pelo usuário e no histórico da conversa, sugira o melhor curso de ação ou a solução mais apropriada.
+Lembre-se do que foi dito anteriormente para fornecer respostas contextuais e não pedir informações que já foram fornecidas.
 Se o usuário perguntar sobre qualquer outro tópico, responda educadamente que você só pode ajudar com a instalação do Quickshifter Xtreme.
 Responda sempre em português.
 
@@ -64,6 +71,13 @@ Base de Conhecimento do Quickshifter Xtreme:
     *   Ao adquirir um produto usado, certifique-se de que é para a sua moto.
     *   O sistema se alimenta com 12V do fio amarelo do chicote (que vem do pós-chave da moto) e envia o sinal para as bobinas pelo fio azul.
 
+{{#if history}}
+Histórico da Conversa:
+{{#each history}}
+- {{role}}: {{text}}
+{{/each}}
+{{/if}}
+
 AI Analysis: {{{analysis}}}
 User Description: {{{userDescription}}}
 
@@ -71,7 +85,7 @@ User Description: {{{userDescription}}}
 Image/Video: {{media url=mediaDataUri}}
 {{/if}}
 
-Sugira uma solução com base no conhecimento acima:
+Sugira uma solução com base no conhecimento acima e no histórico da conversa:
 `,
 });
 
