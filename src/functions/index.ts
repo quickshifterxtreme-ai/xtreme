@@ -3,6 +3,9 @@ import {https, setGlobalOptions} from 'firebase-functions/v2';
 import {initializeApp} from 'firebase-admin/app';
 import {getVertexAI} from 'firebase-admin/vertex-ai';
 import * as logger from 'firebase-functions/logger';
+import * as cors from 'cors';
+
+const corsHandler = cors({origin: true});
 
 // Initialize the Firebase Admin SDK
 initializeApp();
@@ -25,11 +28,16 @@ const extractBase64FromDataUri = (dataUri: string) => {
   };
 };
 
-// HTTPS Callable Function to get a solution suggestion
-export const suggestSolution = https.onCall(
-  async (request) => {
+// HTTPS Request Function to get a solution suggestion
+export const suggestSolution = https.onRequest(async (request, response) => {
+  corsHandler(request, response, async () => {
+    if (request.method !== 'POST') {
+      response.status(405).send('Method Not Allowed');
+      return;
+    }
+
     try {
-      const {userDescription, mediaDataUri, history} = request.data;
+      const {userDescription, mediaDataUri, history} = request.body.data;
 
       // --- Start of Prompt Generation ---
       let textPrompt = `Você é o "Dr. X", um especialista em mecânica de motocicletas e na instalação do produto "Xtreme Quickshifter". Sua personalidade é amigável, prestativa e altamente técnica.
@@ -90,19 +98,20 @@ Gere apenas o texto da solução sugerida.`;
       const suggestedSolution =
         result.response.candidates?.[0]?.content?.parts?.[0]?.text ||
         'Não foi possível gerar uma sugestão.';
-      
+
       const responsePayload = {
         suggestedSolution,
         audioDataUri: '', // Placeholder for audio functionality
       };
-      
-      return responsePayload;
+
+      response.status(200).send(responsePayload);
     } catch (error) {
       logger.error('Error calling Gemini API:', error);
       if (error instanceof Error) {
-        throw new https.HttpsError('internal', error.message);
+        response.status(500).send({error: error.message});
+      } else {
+        response.status(500).send({error: 'An unknown error occurred.'});
       }
-      throw new https.HttpsError('unknown', 'An unknown error occurred.');
     }
-  }
-);
+  });
+});

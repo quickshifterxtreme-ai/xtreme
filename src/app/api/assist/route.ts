@@ -9,20 +9,30 @@ export async function POST(request: Request) {
     const body = await request.json();
 
     // Forward the request from the client to your Cloud Function
+    // The body needs to be wrapped in a 'data' object for https.onRequest functions
+    // when called from a client SDK, but since we are proxying, we do it manually.
     const gcfResponse = await fetch(CLOUD_FUNCTION_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(body),
+      body: JSON.stringify({ data: body }),
     });
 
     // Check if the request to the Cloud Function was successful
     if (!gcfResponse.ok) {
       const errorText = await gcfResponse.text();
-      console.error('Error from Cloud Function:', errorText);
+      let errorMessage = `Error from Cloud Function: ${gcfResponse.statusText}`;
+      try {
+        const errorJson = JSON.parse(errorText);
+        errorMessage = errorJson.error || errorMessage;
+      } catch (e) {
+        // Not a JSON error, use the text
+        errorMessage = errorText || errorMessage;
+      }
+       console.error('Error from Cloud Function:', errorMessage);
       return NextResponse.json(
-        {error: `Error from Cloud Function: ${gcfResponse.statusText}`},
+        {error: errorMessage},
         {status: gcfResponse.status}
       );
     }
