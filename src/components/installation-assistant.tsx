@@ -3,7 +3,6 @@
 
 import { analyzeInstallationImage } from "@/ai/flows/analyze-installation-image";
 import { suggestSolutionBasedOnAnalysis } from "@/ai/flows/suggest-solution-based-on-analysis";
-import { textToSpeech } from "@/ai/flows/text-to-speech";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -214,38 +213,27 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
       .map(({ role, text }) => ({ role, text })); // Map to the required format
 
     try {
-      let solution: { suggestedSolution: string };
-
+      let analysis = "Nenhuma imagem fornecida.";
       if (userMessage.image) {
         const analysisResult = await analyzeInstallationImage({ photoDataUri: userMessage.image });
-        solution = await suggestSolutionBasedOnAnalysis({
-          analysis: analysisResult.analysisResult,
-          userDescription: userMessage.text,
-          mediaDataUri: userMessage.image,
-          history: conversationHistory.slice(0, -1),
-        });
-      } else {
-        solution = await suggestSolutionBasedOnAnalysis({
-          analysis: "Nenhuma imagem fornecida.",
-          userDescription: userMessage.text,
-          history: conversationHistory.slice(0, -1),
-        });
+        analysis = analysisResult.analysisResult;
       }
+      
+      const solution = await suggestSolutionBasedOnAnalysis({
+        analysis: analysis,
+        userDescription: userMessage.text,
+        mediaDataUri: userMessage.image,
+        history: conversationHistory.slice(0, -1),
+      });
       
       const assistantMessage: Message = {
         id: (Date.now() + 1).toString(),
         role: "assistant",
         text: solution.suggestedSolution,
+        audio: solution.audioDataUri,
       };
-      setMessages((prev) => [...prev, assistantMessage]);
-
-      const audioResponse = await textToSpeech(solution.suggestedSolution);
       
-      setMessages((prev) => prev.map(msg => 
-        msg.id === assistantMessage.id 
-          ? { ...msg, audio: audioResponse.audioDataUri } 
-          : msg
-      ));
+      setMessages((prev) => [...prev, assistantMessage]);
 
     } catch (error) {
       console.error("AI error:", error);

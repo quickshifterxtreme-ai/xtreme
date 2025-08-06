@@ -1,14 +1,18 @@
 'use server';
 /**
  * @fileOverview This file defines a Genkit flow to suggest the best course of action or solution based on the AI's analysis of an image or video of a Quickshifter Xtreme installation.
+ * It also converts the suggested solution to speech.
  *
- * - suggestSolutionBasedOnAnalysis - An exported function that takes the input and returns the suggested solution.
+ * - suggestSolutionBasedOnAnalysis - An exported function that takes the input and returns the suggested solution and its audio.
  * - SuggestSolutionBasedOnAnalysisInput - The input type for the suggestSolutionBasedOnAnalysis function.
  * - SuggestSolutionBasedOnAnalysisOutput - The output type for the suggestSolutionBasedOnAnalysis function.
  */
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import wav from 'wav';
+import {googleAI} from '@genkit-ai/googleai';
+
 
 const MessageSchema = z.object({
   role: z.enum(['user', 'assistant']),
@@ -27,17 +31,20 @@ export type SuggestSolutionBasedOnAnalysisInput = z.infer<typeof SuggestSolution
 
 const SuggestSolutionBasedOnAnalysisOutputSchema = z.object({
   suggestedSolution: z.string().describe('The suggested solution or course of action based on the analysis.'),
+  audioDataUri: z.string().describe('The audio data URI of the suggested solution.'),
 });
 export type SuggestSolutionBasedOnAnalysisOutput = z.infer<typeof SuggestSolutionBasedOnAnalysisOutputSchema>;
 
-export async function suggestSolutionBasedOnAnalysis(input: SuggestSolutionBasedOnAnalysisInput): Promise<SuggestSolutionBasedOnAnalysisOutputSchema> {
+export async function suggestSolutionBasedOnAnalysis(input: SuggestSolutionBasedOnAnalysisInput): Promise<SuggestSolutionBasedOnAnalysisOutput> {
   return suggestSolutionBasedOnAnalysisFlow(input);
 }
 
 const prompt = ai.definePrompt({
   name: 'suggestSolutionBasedOnAnalysisPrompt',
   input: {schema: SuggestSolutionBasedOnAnalysisInputSchema},
-  output: {schema: SuggestSolutionBasedOnAnalysisOutputSchema},
+  output: {schema: z.object({
+    suggestedSolution: z.string().describe('The suggested solution or course of action based on the analysis.'),
+  })},
   prompt: `Você é o Dr. X, um assistente de IA especialista em fornecer soluções para problemas de instalação do Quickshifter Xtreme em motos.
 Sua única função é ajudar com a instalação. Com base na análise da IA, na descrição do problema pelo usuário e no histórico da conversa, sugira o melhor curso de ação ou a solução mais apropriada.
 Lembre-se do que foi dito anteriormente para fornecer respostas contextuais e não pedir informações que já foram fornecidas.
@@ -89,14 +96,78 @@ Sugira uma solução com base no conhecimento acima e no histórico da conversa:
 `,
 });
 
+async function toWav(
+  pcmData: Buffer,
+  channels = 1,
+  rate = 24000,
+  sampleWidth = 2
+): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const writer = new wav.Writer({
+      channels,
+      sampleRate: rate,
+      bitDepth: sampleWidth * 8,
+    });
+
+    const bufs: any[] = [];
+    writer.on('error', reject);
+    writer.on('data', function (d) {
+      bufs.push(d);
+    });
+    writer.on('end', function () {
+      resolve(Buffer.concat(bufs).toString('base64'));
+    });
+
+    writer.write(pcmData);
+    writer.end();
+  });
+}
+
 const suggestSolutionBasedOnAnalysisFlow = ai.defineFlow(
   {
     name: 'suggestSolutionBasedOnAnalysisFlow',
     inputSchema: SuggestSolutionBasedOnAnalysisInputSchema,
     outputSchema: SuggestSolutionBasedOnAnalysisOutputSchema,
   },
-  async input => {
-    const {output} = await prompt(input);
-    return output!;
+  async (input) => {
+    const [textResponse, audioResponse] = await Promise.all([
+      prompt(input),
+      ai.generate({
+        model: googleAI.model('gemini-2.5-flash-preview-tts'),
+        config: {
+          responseModalities: ['AUDIO'],
+          speechConfig: {
+            voiceConfig: {
+              prebuiltVoiceConfig: {
+                voiceName: 'Algenib',
+                speakingRate: 1.25,
+              },
+            },
+          },
+        },
+        prompt: (await prompt.render(input)).prompt,
+      }),
+    ]);
+    
+    const suggestedSolution = textResponse.output?.suggestedSolution;
+    if (!suggestedSolution) {
+        throw new Error('No solution suggested.');
+    }
+
+    const audioMedia = audioResponse.media;
+    if (!audioMedia) {
+      throw new Error('no media returned');
+    }
+
+    const audioBuffer = Buffer.from(
+      audioMedia.url.substring(audioMedia.url.indexOf(',') + 1),
+      'base64'
+    );
+    const wavBase64 = await toWav(audioBuffer);
+
+    return {
+      suggestedSolution: suggestedSolution,
+      audioDataUri: `data:audio/wav;base64,${wavBase64}`,
+    };
   }
 );
