@@ -4,11 +4,11 @@
 
 @layer base {
   :root {
-    --background: 0 60% 9%; /* #260909 */
+    --background: 0 0% 0%;
     --foreground: 0 0% 98%;
-    --card: 0 25% 16%; /* #302020 */
+    --card: 0 0% 10%;
     --card-foreground: 0 0% 98%;
-    --popover: 0 60% 9%;
+    --popover: 0 0% 0%;
     --popover-foreground: 0 0% 98%;
     --primary: 0 65% 39%; /* #A62323 */
     --primary-foreground: 0 0% 98%;
@@ -39,11 +39,11 @@
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
   .dark {
-    --background: 0 60% 9%; /* #260909 */
+    --background: 0 0% 0%;
     --foreground: 0 0% 98%;
-    --card: 0 25% 16%; /* #302020 */
+    --card: 0 0% 10%;
     --card-foreground: 0 0% 98%;
-    --popover: 0 60% 9%;
+    --popover: 0 0% 0%;
     --popover-foreground: 0 0% 98%;
     --primary: 0 65% 39%; /* #A62323 */
     --primary-foreground: 0 0% 98%;

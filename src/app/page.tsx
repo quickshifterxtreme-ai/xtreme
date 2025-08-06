@@ -33,14 +33,18 @@ const installationSteps = [
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-background text-foreground p-4 sm:p-6 lg:p-8">
-      <header className="mb-8 flex items-center gap-4">
-        <X className="w-6 h-6 text-primary" />
-        <h1 className="text-2xl font-bold font-headline text-primary">Xtreme Quickshifter AI Assist</h1>
-      </header>
-      <div className="flex flex-col gap-8">
-        <InstallationAssistant />
-        <main>
+    <div className="min-h-screen bg-background text-foreground">
+      <div className="flex flex-col min-h-screen">
+        <header className="sticky top-0 bg-background/80 backdrop-blur-sm p-4 sm:p-6 lg:p-8 z-10 flex items-center gap-4 border-b border-border">
+          <X className="w-8 h-8 text-primary" />
+          <h1 className="text-3xl font-bold font-headline text-primary">Xtreme Quickshifter AI Assist</h1>
+        </header>
+
+        <div className="flex-grow">
+          <InstallationAssistant />
+        </div>
+
+        <main className="p-4 sm:p-6 lg:p-8">
           <Card className="bg-card w-full">
             <CardHeader>
               <CardTitle className="font-headline text-2xl text-foreground">Guia de Instalação</CardTitle>
