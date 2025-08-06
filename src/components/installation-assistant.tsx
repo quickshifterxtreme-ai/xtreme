@@ -71,7 +71,7 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isListening, setIsListening] = useState(false);
-  const [audioLoadingId, setAudioLoadingId] = useState<string | null>(null);
+  const [isAudioPlaying, setIsAudioPlaying] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
@@ -123,15 +123,15 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
 5.  **Mantenha-se sempre no personagem Dr. X.**`;
   };
 
-  const handleTextToSpeech = async (text: string, messageId: string) => {
+  const handleTextToSpeech = async (text: string) => {
     if (audioRef.current && !audioRef.current.paused) {
       audioRef.current.pause();
       audioRef.current.currentTime = 0;
-      setAudioLoadingId(null);
+      setIsAudioPlaying(false);
       return;
     }
 
-    setAudioLoadingId(messageId);
+    setIsAudioPlaying(true);
     try {
         const ttsResponse = await fetch(`/api/audio`, {
             method: 'POST',
@@ -157,15 +157,15 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
         audioRef.current = new Audio(ttsData.audioSrc);
       }
       
-      audioRef.current.play();
-      audioRef.current.onended = () => setAudioLoadingId(null);
+      await audioRef.current.play();
+      audioRef.current.onended = () => setIsAudioPlaying(false);
       audioRef.current.onerror = () => {
          toast({
             title: "Erro de Áudio",
             description: `Não foi possível tocar a resposta em áudio.`,
             variant: "destructive",
           });
-          setAudioLoadingId(null);
+          setIsAudioPlaying(false);
       }
 
     } catch (error) {
@@ -175,7 +175,7 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
         description: `Não foi possível gerar a resposta em áudio.`,
         variant: "destructive",
       });
-      setAudioLoadingId(null);
+      setIsAudioPlaying(false);
     }
   };
 
@@ -237,6 +237,7 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
         };
       
         setMessages((prev) => [...prev, assistantMessage]);
+        await handleTextToSpeech(solutionText);
 
     } catch (error) {
         console.error("AI error:", error);
@@ -427,25 +428,7 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
                                         />
                                     </div>
                                 )}
-                                <div className="flex items-center justify-between gap-4">
-                                  <p className="whitespace-pre-wrap text-sm">{message.text}</p>
-                                  {message.role === 'assistant' && message.id !== 'initial-message' && (
-                                  <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    onClick={() => handleTextToSpeech(message.text, message.id)}
-                                    className="text-muted-foreground hover:text-foreground shrink-0"
-                                    disabled={audioLoadingId !== null && audioLoadingId !== message.id}
-                                    >
-                                    {audioLoadingId === message.id ? (
-                                      <Loader2 className="h-5 w-5 animate-spin" />
-                                    ) : (
-                                      <Volume2 className="h-5 w-5" />
-                                    )}
-                                    <span className="sr-only">Ouvir mensagem</span>
-                                  </Button>
-                                )}
-                                </div>
+                                <p className="whitespace-pre-wrap text-sm">{message.text}</p>
                             </div>
                             {message.role === "user" && (
                                 <Avatar className="w-10 h-10">
@@ -519,3 +502,5 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
     </Tabs>
   );
 }
+
+    
