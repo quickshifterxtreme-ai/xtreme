@@ -81,12 +81,15 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
     }
     // Automatically submit if there is text
     setTimeout(() => {
-        if (formRef.current && input.trim()) {
-            formRef.current.requestSubmit();
-        }
+      const currentForm = formRef.current;
+      if (currentForm && (input.trim() || imagePreview)) {
+          // Create a native event to submit the form
+          const submitEvent = new Event('submit', { bubbles: true, cancelable: true });
+          currentForm.dispatchEvent(submitEvent);
+      }
     }, 100);
   };
-
+  
   useEffect(() => {
     if (typeof window === "undefined") return;
 
@@ -111,16 +114,19 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
             transcript += event.results[i][0].transcript;
         }
         setInput(transcript);
-
-        if (event.results[event.results.length - 1].isFinal) {
+        
+        const lastResult = event.results[event.results.length - 1];
+        if (lastResult.isFinal) {
           stopListeningAndSubmit();
         }
     };
     
     recognition.onspeechend = () => {
-      speechTimeoutRef.current = setTimeout(() => {
-        stopListeningAndSubmit();
-      }, 3000);
+      if (isListening) {
+        speechTimeoutRef.current = setTimeout(() => {
+          stopListeningAndSubmit();
+        }, 3000);
+      }
     };
 
     recognition.onerror = (event) => {
@@ -144,8 +150,17 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
     
     recognitionRef.current = recognition;
 
-  }, [toast, input]);
+    // Cleanup function
+    return () => {
+      if(recognitionRef.current) {
+        recognitionRef.current.abort();
+      }
+      if (speechTimeoutRef.current) {
+        clearTimeout(speechTimeoutRef.current);
+      }
+    }
 
+  }, [toast, isListening]); // re-run when isListening changes to handle onspeechend correctly
 
 
   const handleImageSelect = () => {
@@ -170,7 +185,7 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
     if (!recognitionRef.current) return;
 
     if (isListening) {
-      recognitionRef.current.stop();
+      stopListeningAndSubmit();
     } else {
       setInput("");
       setIsListening(true);
@@ -401,3 +416,5 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
     </Tabs>
   );
 }
+
+    
