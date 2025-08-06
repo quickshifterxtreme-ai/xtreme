@@ -20,8 +20,15 @@ interface Message {
   image?: string;
 }
 
+const initialMessage: Message = {
+    id: "initial-message",
+    role: "assistant",
+    text: "Olá! Eu sou o Dr. X, seu assistente de IA para a instalação do Quickshifter Xtreme. Como posso te ajudar hoje?",
+};
+
+
 export default function InstallationAssistant() {
-  const [messages, setMessages] = useState<Message[]>([]);
+  const [messages, setMessages] = useState<Message[]>([initialMessage]);
   const [input, setInput] = useState("");
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -110,7 +117,7 @@ export default function InstallationAssistant() {
     <Card className="w-full mx-auto flex flex-col h-[75vh] bg-card border border-border">
       <CardHeader className="flex flex-row items-center gap-3">
           <Bot className="w-6 h-6 text-primary"/>
-          <CardTitle className="text-xl font-headline font-bold text-foreground">Assistente de Chat IA</CardTitle>
+          <CardTitle className="text-xl font-headline font-bold text-foreground">Dr. X</CardTitle>
       </CardHeader>
       
       <CardContent className="flex flex-col flex-1 min-h-0 p-0">
