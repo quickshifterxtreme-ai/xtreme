@@ -40,10 +40,12 @@ export default function Home() {
           <h1 className="text-3xl font-bold font-headline text-primary">Xtreme Quickshifter AI Assist</h1>
         </header>
         
-        <InstallationAssistant />
+        <div className="flex-1 w-full max-w-4xl mx-auto p-4 md:p-6">
+          <InstallationAssistant />
+        </div>
 
-        <main className="p-4 sm:p-6 lg:p-8 mt-16">
-          <Card className="bg-card w-full">
+        <main className="p-4 sm:p-6 lg:p-8">
+          <Card className="bg-card w-full max-w-4xl mx-auto">
             <CardHeader>
               <CardTitle className="font-headline text-2xl text-foreground">Guia de Instalação</CardTitle>
             </CardHeader>
