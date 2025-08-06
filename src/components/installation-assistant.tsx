@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
-import { Bot, Image as ImageIcon, Loader2, MessageSquare, Send, User, X as XIcon } from "lucide-react";
+import { Bot, Image as ImageIcon, Loader2, MessageSquare, Mic, Send, User, X as XIcon } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
@@ -26,14 +26,23 @@ const initialMessage: Message = {
     text: "Olá! Eu sou o Dr. X, seu assistente de IA para a instalação do Quickshifter Xtreme. Como posso te ajudar hoje?",
 };
 
+// Extend window type for SpeechRecognition
+interface CustomWindow extends Window {
+  SpeechRecognition: typeof SpeechRecognition;
+  webkitSpeechRecognition: typeof SpeechRecognition;
+}
+declare const window: CustomWindow;
+
 
 export default function InstallationAssistant() {
   const [messages, setMessages] = useState<Message[]>([initialMessage]);
   const [input, setInput] = useState("");
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [isListening, setIsListening] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const recognitionRef = useRef<SpeechRecognition | null>(null);
   const { toast } = useToast();
 
   const scrollToBottom = () => {
@@ -41,6 +50,45 @@ export default function InstallationAssistant() {
   };
 
   useEffect(scrollToBottom, [messages, isLoading]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+        console.warn("Reconhecimento de fala não é suportado neste navegador.");
+        return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.lang = 'pt-BR';
+
+    recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        setInput(transcript);
+        setIsListening(false);
+    };
+
+    recognition.onerror = (event) => {
+        console.error("Erro no reconhecimento de fala:", event.error);
+        toast({
+            variant: 'destructive',
+            title: 'Erro no Reconhecimento de Voz',
+            description: 'Não foi possível transcrever o áudio. Por favor, tente novamente.',
+        });
+        setIsListening(false);
+    };
+
+    recognition.onend = () => {
+        setIsListening(false);
+    };
+    
+    recognitionRef.current = recognition;
+
+  }, [toast]);
+
 
   const handleImageSelect = () => {
     if (fileInputRef.current) {
@@ -59,6 +107,17 @@ export default function InstallationAssistant() {
     }
     event.target.value = "";
   };
+
+  const handleMicClick = () => {
+    if (!recognitionRef.current) return;
+
+    if (isListening) {
+      recognitionRef.current.stop();
+    } else {
+      recognitionRef.current.start();
+    }
+    setIsListening(!isListening);
+  }
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -199,16 +258,22 @@ export default function InstallationAssistant() {
                     type="text"
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
-                    placeholder="Digite sua pergunta..."
+                    placeholder={isListening ? "Ouvindo..." : "Digite sua pergunta..."}
                     autoComplete="off"
                     disabled={isLoading}
-                    className="flex-1 bg-background pr-12"
+                    className="flex-1 bg-background pr-24"
                 />
-                
-                <Button type="submit" size="icon" disabled={isLoading || (!input.trim() && !imagePreview)} className="absolute right-1 bg-primary hover:bg-primary/90">
-                    <Send className="w-5 h-5" />
-                    <span className="sr-only">Enviar</span>
-                </Button>
+
+                <div className="absolute right-1 flex items-center">
+                    <Button type="button" variant="ghost" size="icon" onClick={handleMicClick} disabled={isLoading || !recognitionRef.current} className={cn("text-muted-foreground", isListening && "text-primary")}>
+                        <Mic className="w-5 h-5" />
+                        <span className="sr-only">{isListening ? "Parar de ouvir" : "Ouvir"}</span>
+                    </Button>
+                    <Button type="submit" size="icon" disabled={isLoading || (!input.trim() && !imagePreview)} className="bg-primary hover:bg-primary/90">
+                        <Send className="w-5 h-5" />
+                        <span className="sr-only">Enviar</span>
+                    </Button>
+                </div>
               </form>
           </div>
       </CardContent>
