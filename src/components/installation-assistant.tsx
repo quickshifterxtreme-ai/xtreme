@@ -50,6 +50,8 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
   const fileInputRef = useRef<HTMLInputElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
+  const speechTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
   const { toast } = useToast();
 
   const scrollToBottom = () => {
@@ -70,34 +72,66 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
     }
 
     const recognition = new SpeechRecognition();
-    recognition.continuous = false;
-    recognition.interimResults = false;
+    recognition.continuous = true; // Keep listening even after a pause
+    recognition.interimResults = true; // Get results as the user speaks
     recognition.lang = 'pt-BR';
 
     recognition.onresult = (event) => {
-        const transcript = event.results[0][0].transcript;
+        if (speechTimeoutRef.current) {
+            clearTimeout(speechTimeoutRef.current);
+        }
+        
+        let transcript = "";
+        for (let i = 0; i < event.results.length; i++) {
+            transcript += event.results[i][0].transcript;
+        }
         setInput(transcript);
-        setIsListening(false);
+
+        if (event.results[event.results.length - 1].isFinal) {
+          stopListeningAndSubmit();
+        }
+    };
+    
+    recognition.onspeechend = () => {
+        // User has stopped speaking, start a timer to submit.
+        speechTimeoutRef.current = setTimeout(() => {
+            stopListeningAndSubmit();
+        }, 3000);
     };
 
     recognition.onerror = (event) => {
         console.error("Erro no reconhecimento de fala:", event.error);
-        toast({
-            variant: 'destructive',
-            title: 'Erro no Reconhecimento de Voz',
-            description: 'Não foi possível transcrever o áudio. Por favor, tente novamente.',
-        });
+        if (event.error !== 'no-speech') {
+            toast({
+                variant: 'destructive',
+                title: 'Erro no Reconhecimento de Voz',
+                description: 'Não foi possível transcrever o áudio. Por favor, tente novamente.',
+            });
+        }
         setIsListening(false);
     };
 
     recognition.onend = () => {
         setIsListening(false);
+        if (speechTimeoutRef.current) {
+            clearTimeout(speechTimeoutRef.current);
+        }
     };
     
     recognitionRef.current = recognition;
 
   }, [toast]);
 
+  const stopListeningAndSubmit = () => {
+    if (recognitionRef.current) {
+        recognitionRef.current.stop();
+    }
+    setIsListening(false);
+    if (input.trim() && formRef.current) {
+      // Use a tiny timeout to allow the input state to update before submitting
+      setTimeout(() => formRef.current?.requestSubmit(), 100);
+    }
+  };
 
   const handleImageSelect = () => {
     if (fileInputRef.current) {
@@ -121,16 +155,26 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
     if (!recognitionRef.current) return;
 
     if (isListening) {
-      recognitionRef.current.stop();
+        stopListeningAndSubmit();
     } else {
+      setInput("");
       recognitionRef.current.start();
+      setIsListening(true);
     }
-    setIsListening(!isListening);
   }
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if ((!input.trim() && !imagePreview) || credits === 0) return;
+    if ((!input.trim() && !imagePreview) || isLoading) return;
+
+    if (credits === 0) {
+      toast({
+        title: "Créditos insuficientes",
+        description: "Você precisa comprar mais créditos para continuar.",
+        variant: "destructive",
+      });
+      return;
+    }
 
     onCreditConsumed();
 
@@ -267,7 +311,7 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
                   <Button onClick={onBuyCredits}>Comprar Mais Créditos</Button>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} className="flex items-center gap-2 relative">
+                <form ref={formRef} onSubmit={handleSubmit} className="flex items-center gap-2 relative">
                   <Button type="button" variant="ghost" size="icon" onClick={handleImageSelect} disabled={isLoading}>
                       <ImageIcon className="w-5 h-5" />
                       <span className="sr-only">Enviar Imagem</span>
