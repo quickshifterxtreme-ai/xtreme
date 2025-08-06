@@ -13,6 +13,13 @@ import { Bot, Image as ImageIcon, Loader2, MessageSquare, Mic, Send, User, X as 
 import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import InstallationGuide from "./installation-guide";
+import { GoogleGenerativeAI, HarmCategory, HarmBlockThreshold, Part } from "@google/generative-ai";
+
+// WARNING: This is not recommended for production apps.
+// Your API key is visible to anyone who views your source code.
+const API_KEY = "AIzaSyBQeR1WACAZNVPiDwMN0zgW1gDcW6NdQCg";
+
+const genAI = new GoogleGenerativeAI(API_KEY);
 
 interface Message {
   id: string;
@@ -40,6 +47,24 @@ interface InstallationAssistantProps {
   onCreditConsumed: () => void;
   onBuyCredits: () => void;
 }
+
+// Helper function to convert data URI to a Part object for Gemini
+async function fileToGenerativePart(file: string) {
+  const match = file.match(/^data:(image\/\w+);base64,(.+)$/);
+  if (!match) {
+    throw new Error('Invalid data URI');
+  }
+  const mimeType = match[1];
+  const base64EncodedData = match[2];
+
+  return {
+    inlineData: {
+      data: base64EncodedData,
+      mimeType
+    },
+  };
+}
+
 
 export default function InstallationAssistant({ credits, onCreditConsumed, onBuyCredits }: InstallationAssistantProps) {
   const [messages, setMessages] = useState<Message[]>([initialMessage]);
@@ -100,35 +125,36 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
     setImagePreview(null);
     setIsLoading(true);
 
-    const conversationHistory = currentMessages
-      .filter(msg => msg.id !== 'initial-message')
-      .map(({ role, text }) => ({ role, text: text || '' }));
-
     try {
-      const response = await fetch('/api/assist', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
+      const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash-latest" });
+      const conversationHistory = currentMessages
+        .filter(msg => msg.id !== 'initial-message')
+        .map(({ role, text }) => ({ role, parts: [{ text: text || '' }] }));
+      
+      const chat = model.startChat({
+        history: conversationHistory.slice(0, -1),
+        generationConfig: {
+          maxOutputTokens: 1000,
         },
-        body: JSON.stringify({
-          userDescription: userMessage.text,
-          mediaDataUri: userMessage.image,
-          history: conversationHistory.slice(0, -1),
-        }),
       });
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to get a response from the AI.');
+      const prompt = `Você é o "Dr. X", um especialista em mecânica de motocicletas e na instalação do produto "Xtreme Quickshifter". Sua personalidade é amigável, prestativa e altamente técnica. Sua tarefa é analisar a pergunta do usuário e, se fornecida, uma imagem, para fornecer uma solução clara, precisa e passo a passo. Responda sempre em português do Brasil. Pergunta do usuário: "${userMessage.text}"`;
+
+      const imageParts: Part[] = [];
+      if (userMessage.image) {
+        const imagePart = await fileToGenerativePart(userMessage.image);
+        imageParts.push(imagePart);
       }
       
-      const solution = await response.json();
-      
+      const result = await chat.sendMessage([prompt, ...imageParts]);
+      const response = result.response;
+      const solutionText = response.text();
+
       const assistantMessage: Message = {
         id: (Date.now() + 1).toString(),
         role: "assistant",
-        text: solution.suggestedSolution,
-        audio: solution.audioDataUri,
+        text: solutionText,
+        audio: "", // Placeholder for audio functionality
       };
       
       setMessages((prev) => [...prev, assistantMessage]);
