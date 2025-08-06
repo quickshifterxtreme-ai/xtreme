@@ -5,7 +5,7 @@
 'use server';
 
 import {
-  textToSpeechFlow,
+  textToSpeech,
   textToSpeechInputSchema,
 } from '@/ai/flows/text-to-speech';
 import {NextRequest, NextResponse} from 'next/server';
@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
 
   try {
     // Run the text-to-speech flow with the validated input.
-    const result = await textToSpeechFlow(validationResult.data);
+    const result = await textToSpeech(validationResult.data);
     return NextResponse.json(result);
   } catch (error: any) {
     // Handle any errors that occur during the flow execution.

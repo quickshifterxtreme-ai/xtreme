@@ -46,8 +46,7 @@ async function toWav(pcmData: Buffer): Promise<string> {
   });
 }
 
-// Define the main text-to-speech flow.
-export const textToSpeechFlow = ai.defineFlow(
+const textToSpeechFlow = ai.defineFlow(
   {
     name: 'textToSpeechFlow',
     inputSchema: textToSpeechInputSchema,
@@ -85,3 +84,14 @@ export const textToSpeechFlow = ai.defineFlow(
     };
   }
 );
+
+/**
+ * Wrapper function to invoke the text-to-speech flow.
+ * @param input The text to convert to speech.
+ * @returns A promise that resolves to the audio source as a data URI.
+ */
+export async function textToSpeech(
+  input: TextToSpeechInput
+): Promise<TextToSpeechOutput> {
+  return textToSpeechFlow(input);
+}
