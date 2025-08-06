@@ -41,12 +41,12 @@ interface InstallationAssistantProps {
   onBuyCredits: () => void;
 }
 
-// IMPORTANT: This key is not secure in client-side code.
-// This is for demonstration purposes only in a controlled environment.
-// For production applications, move this to a secure backend.
-const API_KEY = process.env.NEXT_PUBLIC_GEMINI_API_KEY || '';
+// IMPORTANT: This key is hardcoded for demonstration purposes due to environment limitations.
+// For production applications, always use environment variables and a secure backend.
+const API_KEY = "AIzaSyBQeR1WACAZNVPiDwMN0zgW1gDcW6NdQCg";
+
 if (!API_KEY) {
-    console.warn("Chave de API do Gemini não encontrada. Por favor, configure NEXT_PUBLIC_GEMINI_API_KEY no seu ambiente.");
+    console.warn("Chave de API do Gemini não encontrada. Por favor, configure a chave de API.");
 }
 
 const genAI = new GoogleGenerativeAI(API_KEY);
@@ -129,7 +129,7 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
     if (!API_KEY) {
       toast({
         title: "API Key não configurada",
-        description: "A chave de API do Gemini não foi encontrada. O administrador foi notificado.",
+        description: "A chave de API do Gemini não foi encontrada. Por favor, adicione a chave diretamente no código.",
         variant: "destructive",
       });
       setIsLoading(false);
