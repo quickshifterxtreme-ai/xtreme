@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
-import { ArrowUp, Bot, ChevronDown, ChevronUp, Image as ImageIcon, Loader2, Send, User, X as XIcon } from "lucide-react";
+import { Bot, ChevronDown, ChevronUp, Image as ImageIcon, Loader2, Send, User, X as XIcon } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
@@ -125,7 +125,7 @@ export default function InstallationAssistant() {
   };
 
   return (
-    <div className={cn("fixed bottom-4 right-4 z-50 w-full max-w-md transition-all duration-300", isOpen ? "h-[85vh]" : "h-16")}>
+    <div className={cn("w-full max-w-full transition-all duration-300", isOpen ? "h-[85vh]" : "h-auto")}>
         <div className="flex flex-col w-full h-full bg-card shadow-2xl rounded-lg overflow-hidden">
             <header className="flex items-center justify-between p-4 border-b border-border cursor-pointer" onClick={() => setIsOpen(!isOpen)}>
                 <div className="flex items-center gap-3">

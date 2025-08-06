@@ -38,33 +38,35 @@ export default function Home() {
         <X className="w-6 h-6 text-primary" />
         <h1 className="text-2xl font-bold font-headline text-primary">Xtreme Quickshifter AI Assist</h1>
       </header>
-      <main>
-        <Card className="bg-card w-full">
-          <CardHeader>
-            <CardTitle className="font-headline text-2xl text-foreground">Guia de Instalação</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Accordion type="single" collapsible className="w-full">
-              {installationSteps.map((step, index) => (
-                <AccordionItem value={`item-${index + 1}`} key={index}>
-                  <AccordionTrigger>
-                    <div className="flex items-center gap-4">
-                        <div className="flex items-center justify-center w-8 h-8 rounded-full border-2 border-primary text-primary font-bold">
-                            {index + 1}
-                        </div>
-                        <span className="font-semibold text-lg">{step.title}</span>
-                    </div>
-                  </AccordionTrigger>
-                  <AccordionContent className="pl-12 text-muted-foreground">
-                    {step.content}
-                  </AccordionContent>
-                </AccordionItem>
-              ))}
-            </Accordion>
-          </CardContent>
-        </Card>
-      </main>
-      <InstallationAssistant />
+      <div className="flex flex-col gap-8">
+        <InstallationAssistant />
+        <main>
+          <Card className="bg-card w-full">
+            <CardHeader>
+              <CardTitle className="font-headline text-2xl text-foreground">Guia de Instalação</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Accordion type="single" collapsible className="w-full">
+                {installationSteps.map((step, index) => (
+                  <AccordionItem value={`item-${index + 1}`} key={index}>
+                    <AccordionTrigger>
+                      <div className="flex items-center gap-4">
+                          <div className="flex items-center justify-center w-8 h-8 rounded-full border-2 border-primary text-primary font-bold">
+                              {index + 1}
+                          </div>
+                          <span className="font-semibold text-lg">{step.title}</span>
+                      </div>
+                    </AccordionTrigger>
+                    <AccordionContent className="pl-12 text-muted-foreground">
+                      {step.content}
+                    </AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
+            </CardContent>
+          </Card>
+        </main>
+      </div>
     </div>
   );
 }
