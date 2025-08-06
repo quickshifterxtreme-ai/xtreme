@@ -80,13 +80,11 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
         recognitionRef.current.stop();
     }
     // Automatically submit if there is text
-    if (input.trim()) {
-      setTimeout(() => {
-          if (formRef.current) {
-              formRef.current.requestSubmit();
-          }
-      }, 100);
-    }
+    setTimeout(() => {
+        if (formRef.current && input.trim()) {
+            formRef.current.requestSubmit();
+        }
+    }, 100);
   };
 
   useEffect(() => {
@@ -146,7 +144,7 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
     
     recognitionRef.current = recognition;
 
-  }, [toast]);
+  }, [toast, input]);
 
 
 
