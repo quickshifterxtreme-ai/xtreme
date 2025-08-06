@@ -130,30 +130,29 @@ const suggestSolutionBasedOnAnalysisFlow = ai.defineFlow(
     outputSchema: SuggestSolutionBasedOnAnalysisOutputSchema,
   },
   async (input) => {
-    const [textResponse, audioResponse] = await Promise.all([
-      prompt(input),
-      ai.generate({
-        model: googleAI.model('gemini-2.5-flash-preview-tts'),
-        config: {
-          responseModalities: ['AUDIO'],
-          speechConfig: {
-            voiceConfig: {
-              prebuiltVoiceConfig: {
-                voiceName: 'Algenib',
-                speakingRate: 1.25,
-              },
+    const textResponse = await prompt(input);
+    const suggestedSolution = textResponse.output?.suggestedSolution;
+
+    if (!suggestedSolution) {
+      throw new Error('No solution suggested.');
+    }
+
+    const audioResponse = await ai.generate({
+      model: googleAI.model('gemini-2.5-flash-preview-tts'),
+      config: {
+        responseModalities: ['AUDIO'],
+        speechConfig: {
+          voiceConfig: {
+            prebuiltVoiceConfig: {
+              voiceName: 'Algenib',
+              speakingRate: 1.25,
             },
           },
         },
-        prompt: (await prompt.render(input)).prompt,
-      }),
-    ]);
+      },
+      prompt: suggestedSolution,
+    });
     
-    const suggestedSolution = textResponse.output?.suggestedSolution;
-    if (!suggestedSolution) {
-        throw new Error('No solution suggested.');
-    }
-
     const audioMedia = audioResponse.media;
     if (!audioMedia) {
       throw new Error('no media returned');
