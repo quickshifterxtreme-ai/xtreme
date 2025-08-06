@@ -75,131 +75,9 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
     }
   }, [messages]);
 
-  const stopListeningAndSubmit = () => {
-    if (recognitionRef.current) {
-        recognitionRef.current.stop();
-    }
-    // Automatically submit if there is text
-    setTimeout(() => {
-      const currentForm = formRef.current;
-      if (currentForm && (input.trim() || imagePreview)) {
-          // Create a native event to submit the form
-          const submitEvent = new Event('submit', { bubbles: true, cancelable: true });
-          currentForm.dispatchEvent(submitEvent);
-      }
-    }, 100);
-  };
-  
-  useEffect(() => {
-    if (typeof window === "undefined" || recognitionRef.current) return;
 
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRecognition) {
-        console.warn("Reconhecimento de fala não é suportado neste navegador.");
-        return;
-    }
-
-    const recognition = new SpeechRecognition();
-    recognition.continuous = true;
-    recognition.interimResults = true;
-    recognition.lang = 'pt-BR';
-    
-    recognitionRef.current = recognition;
-
-    recognition.onresult = (event) => {
-        if (speechTimeoutRef.current) {
-            clearTimeout(speechTimeoutRef.current);
-        }
-        
-        let transcript = "";
-        for (let i = 0; i < event.results.length; i++) {
-            transcript += event.results[i][0].transcript;
-        }
-        setInput(transcript);
-        
-        const lastResult = event.results[event.results.length - 1];
-        if (lastResult.isFinal) {
-          stopListeningAndSubmit();
-        }
-    };
-    
-    recognition.onspeechend = () => {
-      if (isListening) {
-        speechTimeoutRef.current = setTimeout(() => {
-          stopListeningAndSubmit();
-        }, 3000);
-      }
-    };
-
-    recognition.onerror = (event) => {
-        console.error("Erro no reconhecimento de fala:", event.error);
-        if (event.error === 'aborted') {
-          // Ignore aborted errors, they are expected on cleanup.
-          return;
-        }
-        if (event.error !== 'no-speech') {
-            toast({
-                variant: 'destructive',
-                title: 'Erro no Reconhecimento de Voz',
-                description: 'Não foi possível transcrever o áudio. Por favor, tente novamente.',
-            });
-        }
-        setIsListening(false);
-    };
-
-    recognition.onend = () => {
-        setIsListening(false);
-        if (speechTimeoutRef.current) {
-            clearTimeout(speechTimeoutRef.current);
-        }
-    };
-    
-
-    // Cleanup function
-    return () => {
-      if(recognitionRef.current) {
-        recognitionRef.current.abort();
-      }
-      if (speechTimeoutRef.current) {
-        clearTimeout(speechTimeoutRef.current);
-      }
-    }
-
-  }, [toast, isListening]); // isListening is kept to re-evaluate onspeechend context correctly
-
-
-  const handleImageSelect = () => {
-    if (fileInputRef.current) {
-      fileInputRef.current.click();
-    }
-  };
-
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setImagePreview(reader.result as string);
-      };
-      reader.readAsDataURL(file);
-    }
-    event.target.value = "";
-  };
-
-  const handleMicClick = () => {
-    if (!recognitionRef.current) return;
-
-    if (isListening) {
-      stopListeningAndSubmit();
-    } else {
-      setInput("");
-      setIsListening(true);
-      recognitionRef.current.start();
-    }
-  };
-
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async (e?: FormEvent) => {
+    e?.preventDefault();
     if ((!input.trim() && !imagePreview) || isLoading) return;
 
     if (credits === 0) {
@@ -264,6 +142,123 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
       setMessages((prev) => [...prev, assistantMessage]);
     } finally {
       setIsLoading(false);
+    }
+  };
+    
+  const stopListeningAndSubmit = () => {
+    if (recognitionRef.current) {
+        recognitionRef.current.stop();
+    }
+    // Automatically submit if there is text
+    setTimeout(() => {
+      if (input.trim() || imagePreview) {
+          handleSubmit();
+      }
+    }, 100);
+  };
+  
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    if (!recognitionRef.current) {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognition) {
+            console.warn("Reconhecimento de fala não é suportado neste navegador.");
+            return;
+        }
+
+        const recognition = new SpeechRecognition();
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        recognition.lang = 'pt-BR';
+        recognitionRef.current = recognition;
+
+        recognition.onresult = (event) => {
+            if (speechTimeoutRef.current) {
+                clearTimeout(speechTimeoutRef.current);
+            }
+            
+            let transcript = "";
+            for (let i = 0; i < event.results.length; i++) {
+                transcript += event.results[i][0].transcript;
+            }
+            setInput(transcript);
+            
+            const lastResult = event.results[event.results.length - 1];
+            if (lastResult.isFinal) {
+              stopListeningAndSubmit();
+            }
+        };
+        
+        recognition.onspeechend = () => {
+          if (isListening) {
+            speechTimeoutRef.current = setTimeout(() => {
+              stopListeningAndSubmit();
+            }, 3000);
+          }
+        };
+
+        recognition.onerror = (event) => {
+            console.error("Erro no reconhecimento de fala:", event.error);
+            if (event.error === 'aborted') {
+              // Ignore aborted errors, they are expected on cleanup.
+              return;
+            }
+            if (event.error !== 'no-speech') {
+                toast({
+                    variant: 'destructive',
+                    title: 'Erro no Reconhecimento de Voz',
+                    description: 'Não foi possível transcrever o áudio. Por favor, tente novamente.',
+                });
+            }
+            setIsListening(false);
+        };
+
+        recognition.onend = () => {
+            setIsListening(false);
+            if (speechTimeoutRef.current) {
+                clearTimeout(speechTimeoutRef.current);
+            }
+        };
+    }
+    
+    // Cleanup function
+    return () => {
+      if (speechTimeoutRef.current) {
+        clearTimeout(speechTimeoutRef.current);
+      }
+    }
+
+  }, [toast]); // Removed isListening from dependency array
+
+
+  const handleImageSelect = () => {
+    if (fileInputRef.current) {
+      fileInputRef.current.click();
+    }
+  };
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImagePreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+    event.target.value = "";
+  };
+
+  const handleMicClick = () => {
+    if (!recognitionRef.current) return;
+
+    if (isListening) {
+      stopListeningAndSubmit();
+    } else {
+      setInput("");
+      setIsListening(true);
+      recognitionRef.current.start();
     }
   };
   
