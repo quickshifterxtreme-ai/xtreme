@@ -3,6 +3,7 @@
 
 import { analyzeInstallationImage } from "@/ai/flows/analyze-installation-image";
 import { suggestSolutionBasedOnAnalysis } from "@/ai/flows/suggest-solution-based-on-analysis";
+import { textToSpeech } from "@/ai/flows/text-to-speech";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
-import { Bot, Image as ImageIcon, Loader2, MessageSquare, Mic, Send, User, X as XIcon, AlertTriangle } from "lucide-react";
+import { Bot, Image as ImageIcon, Loader2, MessageSquare, Mic, Send, User, X as XIcon, AlertTriangle, Volume2 } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import InstallationGuide from "./installation-guide";
@@ -20,6 +21,7 @@ interface Message {
   role: "user" | "assistant";
   text: string;
   image?: string;
+  audio?: string;
 }
 
 const initialMessage: Message = {
@@ -53,6 +55,7 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const speechTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const { toast } = useToast();
 
   const scrollToBottom = () => {
@@ -62,6 +65,14 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
   useEffect(() => {
     scrollToBottom();
   }, [messages, isLoading]);
+
+  useEffect(() => {
+    const lastMessage = messages[messages.length - 1];
+    if (lastMessage?.role === 'assistant' && lastMessage.audio && audioRef.current) {
+        audioRef.current.src = lastMessage.audio;
+        audioRef.current.play().catch(e => console.error("Erro ao reproduzir áudio:", e));
+    }
+  }, [messages]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -210,13 +221,13 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
           analysis: analysisResult.analysisResult,
           userDescription: userMessage.text,
           mediaDataUri: userMessage.image,
-          history: conversationHistory,
+          history: conversationHistory.slice(0, -1),
         });
       } else {
         solution = await suggestSolutionBasedOnAnalysis({
           analysis: "Nenhuma imagem fornecida.",
           userDescription: userMessage.text,
-          history: conversationHistory,
+          history: conversationHistory.slice(0, -1),
         });
       }
       
@@ -226,6 +237,14 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
         text: solution.suggestedSolution,
       };
       setMessages((prev) => [...prev, assistantMessage]);
+
+      const audioResponse = await textToSpeech(solution.suggestedSolution);
+      
+      setMessages((prev) => prev.map(msg => 
+        msg.id === assistantMessage.id 
+          ? { ...msg, audio: audioResponse.audioDataUri } 
+          : msg
+      ));
 
     } catch (error) {
       console.error("AI error:", error);
@@ -241,6 +260,13 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
   };
   
   const hasNoCredits = credits === 0;
+
+  const playAudio = (audioDataUri: string) => {
+      if (audioRef.current) {
+          audioRef.current.src = audioDataUri;
+          audioRef.current.play().catch(e => console.error("Erro ao reproduzir áudio:", e));
+      }
+  }
 
   return (
     <div className="grid md:grid-cols-2 gap-8 items-start">
@@ -273,7 +299,7 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
                         <AvatarFallback><Bot className="text-primary"/></AvatarFallback>
                         </Avatar>
                     )}
-                    <div className={cn("max-w-md rounded-lg p-3 shadow-md", message.role === "user" ? "bg-primary text-primary-foreground" : "bg-muted")}>
+                    <div className={cn("max-w-md rounded-lg p-3 shadow-md relative", message.role === "user" ? "bg-primary text-primary-foreground" : "bg-muted")}>
                         {message.image && (
                             <div className="mb-2">
                                 <Image
@@ -287,6 +313,16 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
                             </div>
                         )}
                         <p className="whitespace-pre-wrap text-sm">{message.text}</p>
+                        {message.role === 'assistant' && message.audio && (
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                className="absolute top-1 right-1 h-6 w-6"
+                                onClick={() => playAudio(message.audio!)}
+                            >
+                                <Volume2 className="h-4 w-4" />
+                            </Button>
+                        )}
                     </div>
                     {message.role === "user" && (
                         <Avatar className="w-10 h-10">
@@ -342,7 +378,7 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
                         className="flex-1 bg-background"
                     />
 
-                    <Button type="button" variant="ghost" size="icon" onClick={handleMicClick} disabled={!recognitionRef.current} className={cn(isListening ? "text-primary" : "", isLoading ? "text-muted-foreground" : "")}>
+                    <Button type="button" variant="ghost" size="icon" onClick={handleMicClick} disabled={!recognitionRef.current} className={cn(isListening ? "text-primary" : "")}>
                         <Mic className="w-5 h-5" />
                         <span className="sr-only">{isListening ? "Parar de ouvir" : "Ouvir"}</span>
                     </Button>
@@ -356,6 +392,7 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
         </CardContent>
       </Card>
       <InstallationGuide />
+      <audio ref={audioRef} className="hidden" />
     </div>
   );
 }
