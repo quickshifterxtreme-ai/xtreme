@@ -88,10 +88,15 @@ export default {
             height: '0',
           },
         },
+        'pulsate': {
+          '0%, 100%': { boxShadow: '0 0 0 0px hsl(var(--primary) / 0.5)', background: 'hsl(var(--primary) / 0.5)' },
+          '50%': { boxShadow: '0 0 0 8px hsl(var(--primary) / 0)', background: 'hsl(var(--primary) / 0)' },
+        }
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
+        'pulsate': 'pulsate 1.5s infinite',
       },
     },
   },

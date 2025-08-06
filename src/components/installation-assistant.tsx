@@ -84,8 +84,8 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
     }
 
     const recognition = new SpeechRecognition();
-    recognition.continuous = true; // Keep listening even after a pause
-    recognition.interimResults = true; // Get results as the user speaks
+    recognition.continuous = true;
+    recognition.interimResults = true;
     recognition.lang = 'pt-BR';
 
     recognition.onresult = (event) => {
@@ -105,10 +105,9 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
     };
     
     recognition.onspeechend = () => {
-        // User has stopped speaking, start a timer to submit.
-        speechTimeoutRef.current = setTimeout(() => {
-            stopListeningAndSubmit();
-        }, 3000);
+      speechTimeoutRef.current = setTimeout(() => {
+        stopListeningAndSubmit();
+      }, 3000);
     };
 
     recognition.onerror = (event) => {
@@ -138,17 +137,15 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
     if (recognitionRef.current) {
         recognitionRef.current.stop();
     }
-    setIsListening(false);
     // Automatically submit if there is text
     if (input.trim()) {
-        setTimeout(() => {
-            // Check if formRef.current exists before calling requestSubmit
-            if (formRef.current) {
-                formRef.current.requestSubmit();
-            }
-        }, 100);
+      setTimeout(() => {
+          if (formRef.current) {
+              formRef.current.requestSubmit();
+          }
+      }, 100);
     }
-};
+  };
 
   const handleImageSelect = () => {
     if (fileInputRef.current) {
@@ -172,11 +169,11 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
     if (!recognitionRef.current) return;
 
     if (isListening) {
-      stopListeningAndSubmit();
+      recognitionRef.current.stop();
     } else {
       setInput("");
-      recognitionRef.current.start();
       setIsListening(true);
+      recognitionRef.current.start();
     }
   };
 
@@ -209,8 +206,8 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
     setIsLoading(true);
 
     const conversationHistory = currentMessages
-      .filter(msg => msg.id !== 'initial-message') // Exclude initial message
-      .map(({ role, text }) => ({ role, text })); // Map to the required format
+      .filter(msg => msg.id !== 'initial-message')
+      .map(({ role, text }) => ({ role: role === 'user' ? 'user' : 'assistant', text }));
 
     try {
       let analysis = "Nenhuma imagem fornecida.";
@@ -360,8 +357,6 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
                                 <ImageIcon className="w-5 h-5" />
                                 <span className="sr-only">Enviar Imagem</span>
                             </Button>
-                            <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" className="hidden" />
-                            
                             <Input
                                 type="text"
                                 value={input}
@@ -371,8 +366,7 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
                                 disabled={isLoading}
                                 className="flex-1 bg-background"
                             />
-
-                            <Button type="button" variant="ghost" size="icon" onClick={handleMicClick} disabled={!recognitionRef.current} className={cn(isListening ? "text-primary" : "")}>
+                            <Button type="button" variant="ghost" size="icon" onClick={handleMicClick} disabled={isLoading || !recognitionRef.current} className={cn(isListening ? "text-primary animate-pulsate rounded-full" : "")}>
                                 <Mic className="w-5 h-5" />
                                 <span className="sr-only">{isListening ? "Parar de ouvir" : "Ouvir"}</span>
                             </Button>
