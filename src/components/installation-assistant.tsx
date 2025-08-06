@@ -313,7 +313,7 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
                     <Button onClick={onBuyCredits}>Comprar Mais Créditos</Button>
                   </div>
                 ) : (
-                  <form ref={formRef} onSubmit={handleSubmit} className="flex items-center gap-2 relative">
+                  <form ref={formRef} onSubmit={handleSubmit} className="flex items-center gap-2">
                     <Button type="button" variant="ghost" size="icon" onClick={handleImageSelect} disabled={isLoading}>
                         <ImageIcon className="w-5 h-5" />
                         <span className="sr-only">Enviar Imagem</span>
@@ -327,19 +327,17 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
                         placeholder={isListening ? "Ouvindo..." : "Digite sua pergunta..."}
                         autoComplete="off"
                         disabled={isLoading}
-                        className="flex-1 bg-background pr-24"
+                        className="flex-1 bg-background"
                     />
 
-                    <div className="absolute right-1 flex items-center">
-                        <Button type="button" variant="ghost" size="icon" onClick={handleMicClick} disabled={isLoading || !recognitionRef.current} className={cn(isListening ? "text-primary" : "")}>
-                            <Mic className="w-5 h-5" />
-                            <span className="sr-only">{isListening ? "Parar de ouvir" : "Ouvir"}</span>
-                        </Button>
-                        <Button type="submit" size="icon" disabled={isLoading || (!input.trim() && !imagePreview)} className="bg-primary hover:bg-primary/90 text-primary-foreground disabled:bg-primary/50 disabled:text-primary-foreground/50">
-                            <Send className="w-5 h-5" />
-                            <span className="sr-only">Enviar</span>
-                        </Button>
-                    </div>
+                    <Button type="button" variant="ghost" size="icon" onClick={handleMicClick} disabled={isLoading || !recognitionRef.current} className={cn(isListening ? "text-primary" : "")}>
+                        <Mic className="w-5 h-5" />
+                        <span className="sr-only">{isListening ? "Parar de ouvir" : "Ouvir"}</span>
+                    </Button>
+                    <Button type="submit" size="icon" disabled={isLoading || (!input.trim() && !imagePreview)} className="bg-primary hover:bg-primary/90 text-primary-foreground disabled:bg-primary/50 disabled:text-primary-foreground/50">
+                        <Send className="w-5 h-5" />
+                        <span className="sr-only">Enviar</span>
+                    </Button>
                   </form>
                 )}
             </div>
@@ -349,3 +347,5 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
     </div>
   );
 }
+
+    
