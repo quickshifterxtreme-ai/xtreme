@@ -128,11 +128,16 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
         recognitionRef.current.stop();
     }
     setIsListening(false);
-    if (input.trim() && formRef.current) {
-      // Use a tiny timeout to allow the input state to update before submitting
-      setTimeout(() => formRef.current?.requestSubmit(), 100);
+    // Automatically submit if there is text
+    if (input.trim()) {
+        setTimeout(() => {
+            // Check if formRef.current exists before calling requestSubmit
+            if (formRef.current) {
+                formRef.current.requestSubmit();
+            }
+        }, 100);
     }
-  };
+};
 
   const handleImageSelect = () => {
     if (fileInputRef.current) {
@@ -156,13 +161,13 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
     if (!recognitionRef.current) return;
 
     if (isListening) {
-        stopListeningAndSubmit();
+      stopListeningAndSubmit();
     } else {
       setInput("");
       recognitionRef.current.start();
       setIsListening(true);
     }
-  }
+  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -334,7 +339,7 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
                         <Mic className="w-5 h-5" />
                         <span className="sr-only">{isListening ? "Parar de ouvir" : "Ouvir"}</span>
                     </Button>
-                    <Button type="submit" size="icon" disabled={isLoading || (!input.trim() && !imagePreview)} className="bg-primary hover:bg-primary/90 text-primary-foreground disabled:bg-primary/50 disabled:text-primary-foreground/50">
+                    <Button type="submit" size="icon" disabled={isLoading || (!input.trim() && !imagePreview)}>
                         <Send className="w-5 h-5" />
                         <span className="sr-only">Enviar</span>
                     </Button>
@@ -347,5 +352,3 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
     </div>
   );
 }
-
-    
