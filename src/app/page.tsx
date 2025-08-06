@@ -1,8 +1,18 @@
+
+"use client";
+
 import InstallationAssistant from "@/components/installation-assistant";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
+import { useState } from "react";
 
 export default function Home() {
+  const [credits, setCredits] = useState(5);
+
+  const handleCreditConsumption = () => {
+    setCredits((prevCredits) => (prevCredits > 0 ? prevCredits - 1 : 0));
+  };
+
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
       <header className="p-4 sm:p-6 lg:p-8 flex items-center justify-between gap-4 border-b border-border">
@@ -15,14 +25,17 @@ export default function Home() {
         />
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-2">
-            <span className="font-mono text-sm text-muted-foreground">5 Créditos</span>
+            <span className="font-mono text-sm text-muted-foreground">{credits} Créditos</span>
           </div>
           <Button>Comprar Créditos</Button>
         </div>
       </header>
 
       <main className="flex-1 w-full max-w-7xl mx-auto p-4 md:p-6 lg:p-8">
-        <InstallationAssistant />
+        <InstallationAssistant 
+          credits={credits}
+          onCreditConsumed={handleCreditConsumption}
+        />
       </main>
     </div>
   );

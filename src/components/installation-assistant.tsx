@@ -33,8 +33,13 @@ interface CustomWindow extends Window {
 }
 declare const window: CustomWindow;
 
+interface InstallationAssistantProps {
+  credits: number;
+  onCreditConsumed: () => void;
+}
 
-export default function InstallationAssistant() {
+
+export default function InstallationAssistant({ credits, onCreditConsumed }: InstallationAssistantProps) {
   const [messages, setMessages] = useState<Message[]>([initialMessage]);
   const [input, setInput] = useState("");
   const [imagePreview, setImagePreview] = useState<string | null>(null);
@@ -123,7 +128,9 @@ export default function InstallationAssistant() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!input.trim() && !imagePreview) return;
+    if ((!input.trim() && !imagePreview) || credits === 0) return;
+
+    onCreditConsumed();
 
     const userMessage: Message = {
       id: Date.now().toString(),
@@ -173,6 +180,8 @@ export default function InstallationAssistant() {
       setIsLoading(false);
     }
   };
+  
+  const hasNoCredits = credits === 0;
 
   return (
     <Card className="w-full mx-auto flex flex-col h-[75vh] bg-card border border-border">
@@ -250,7 +259,7 @@ export default function InstallationAssistant() {
               </div>
               )}
               <form onSubmit={handleSubmit} className="flex items-center gap-2 relative">
-                <Button type="button" variant="ghost" size="icon" onClick={handleImageSelect} disabled={isLoading} className="text-muted-foreground">
+                <Button type="button" variant="ghost" size="icon" onClick={handleImageSelect} disabled={isLoading || hasNoCredits}>
                     <ImageIcon className="w-5 h-5" />
                     <span className="sr-only">Enviar Imagem</span>
                 </Button>
@@ -260,18 +269,18 @@ export default function InstallationAssistant() {
                     type="text"
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
-                    placeholder={isListening ? "Ouvindo..." : "Digite sua pergunta..."}
+                    placeholder={isListening ? "Ouvindo..." : hasNoCredits ? "Você não tem créditos." : "Digite sua pergunta..."}
                     autoComplete="off"
-                    disabled={isLoading}
+                    disabled={isLoading || hasNoCredits}
                     className="flex-1 bg-background pr-24"
                 />
 
                 <div className="absolute right-1 flex items-center">
-                    <Button type="button" variant="ghost" size="icon" onClick={handleMicClick} disabled={isLoading || !recognitionRef.current} className={cn(isListening && "text-primary")}>
+                    <Button type="button" variant="ghost" size="icon" onClick={handleMicClick} disabled={isLoading || !recognitionRef.current || hasNoCredits} className={cn(isListening && "text-primary")}>
                         <Mic className="w-5 h-5" />
                         <span className="sr-only">{isListening ? "Parar de ouvir" : "Ouvir"}</span>
                     </Button>
-                    <Button type="submit" size="icon" disabled={isLoading || (!input.trim() && !imagePreview)} className="bg-primary hover:bg-primary/90 text-primary-foreground disabled:bg-primary/50 disabled:text-primary-foreground/50">
+                    <Button type="submit" size="icon" disabled={isLoading || (!input.trim() && !imagePreview) || hasNoCredits} className="bg-primary hover:bg-primary/90 text-primary-foreground disabled:bg-primary/50 disabled:text-primary-foreground/50">
                         <Send className="w-5 h-5" />
                         <span className="sr-only">Enviar</span>
                     </Button>
