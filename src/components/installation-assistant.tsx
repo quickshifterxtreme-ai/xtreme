@@ -133,21 +133,15 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
 
     setAudioLoadingId(messageId);
     try {
-      // Correct endpoint and payload for Gemini TTS
-      const ttsResponse = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${API_KEY}`, {
-          method: 'POST',
-          headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({
-              model: "models/gemini-2.5-flash-preview-tts",
-              prompt: text,
-              config: {
-                  responseModalities: ["AUDIO"],
-                  speechConfig: {
-                      voiceConfig: {prebuiltVoiceConfig: {voiceName: 'Algenib'}},
-                  },
-              },
-          }),
-      });
+        const ttsResponse = await fetch(`https://generativelanguage.googleapis.com/v1beta/text:synthesize?key=${API_KEY}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                input: { text: text },
+                voice: { languageCode: 'pt-BR', name: 'pt-BR-Standard-B' },
+                audioConfig: { audioEncoding: 'MP3' }
+            }),
+        });
 
       if (!ttsResponse.ok) {
         const errorText = await ttsResponse.text();
@@ -157,12 +151,11 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
       
       const ttsData = await ttsResponse.json();
 
-      if (!ttsData.message || !ttsData.message.content || !ttsData.message.content[0].media.content) {
+      if (!ttsData.audioContent) {
         throw new Error("Resposta de áudio inválida da API.");
       }
 
-      const audioContent = ttsData.message.content[0].media.content;
-      const audioSrc = `data:audio/wav;base64,${audioContent}`;
+      const audioSrc = `data:audio/mp3;base64,${ttsData.audioContent}`;
 
       if (audioRef.current) {
         audioRef.current.src = audioSrc;
@@ -532,7 +525,3 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
     </Tabs>
   );
 }
-
-    
-
-    
