@@ -123,7 +123,12 @@ const getSolutionAndSpeechFlow = ai.defineFlow(
     outputSchema: SuggestSolutionBasedOnAnalysisOutputSchema,
   },
   async (input) => {
-    const textSolution = await suggestSolutionTextFlow(input);
+    const textSolution = await suggestSolutionTextFlow({
+        analysis: input.analysis,
+        userDescription: input.userDescription,
+        mediaDataUri: input.mediaDataUri,
+        history: input.history,
+    });
     
     if (!textSolution.suggestedSolution) {
         throw new Error('No solution suggested.');
