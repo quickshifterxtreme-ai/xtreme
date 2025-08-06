@@ -9,7 +9,8 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
-import { Bot, Image as ImageIcon, Loader2, MessageSquare, Mic, Send, User, X as XIcon, AlertTriangle, Volume2, Wrench } from "lucide-react";
+import { GoogleGenerativeAI } from "@google/generative-ai";
+import { Bot, Image as ImageIcon, Loader2, MessageSquare, Mic, Send, User, X as XIcon, AlertTriangle, Wrench } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import InstallationGuide from "./installation-guide";
@@ -18,8 +19,7 @@ interface Message {
   id: string;
   role: "user" | "assistant";
   text: string;
-  image?: string; // User uploaded image preview (data URI)
-  audio?: string;
+  image?: string;
 }
 
 const initialMessage: Message = {
@@ -41,6 +41,30 @@ interface InstallationAssistantProps {
   onBuyCredits: () => void;
 }
 
+// IMPORTANT: This key is not secure in client-side code.
+// This is for demonstration purposes only in a controlled environment.
+// For production applications, move this to a secure backend.
+const API_KEY = process.env.NEXT_PUBLIC_GEMINI_API_KEY || '';
+if (!API_KEY) {
+    console.warn("Chave de API do Gemini não encontrada. Por favor, configure NEXT_PUBLIC_GEMINI_API_KEY no seu ambiente.");
+}
+
+const genAI = new GoogleGenerativeAI(API_KEY);
+
+const model = genAI.getGenerativeModel({
+    model: "gemini-1.5-flash-latest",
+});
+
+const chat = model.startChat({
+    history: [],
+    generationConfig: {
+      temperature: 0.9,
+      topK: 1,
+      topP: 1,
+      maxOutputTokens: 2048,
+    },
+});
+
 export default function InstallationAssistant({ credits, onCreditConsumed, onBuyCredits }: InstallationAssistantProps) {
   const [messages, setMessages] = useState<Message[]>([initialMessage]);
   const [input, setInput] = useState("");
@@ -51,7 +75,6 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const speechTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
   const { toast } = useToast();
 
   const scrollToBottom = () => {
@@ -62,18 +85,56 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
     scrollToBottom();
   }, [messages, isLoading]);
 
-  useEffect(() => {
-    const lastMessage = messages[messages.length - 1];
-    if (lastMessage?.role === 'assistant' && lastMessage.audio) {
-      playAudio(lastMessage.audio);
-    }
-  }, [messages]);
+  function dataUriToBuffer(dataUri: string) {
+    const base64 = dataUri.split(',')[1];
+    const mimeType = dataUri.split(';')[0].split(':')[1];
+    return {
+      inlineData: {
+        data: base64,
+        mimeType: mimeType,
+      },
+    };
+  }
+  
+  const getDrXPrompt = () => {
+    return `Você é o "Dr. X", um especialista sênior em mecânica de motocicletas e o cérebro por trás da instalação do produto "Xtreme Quickshifter". Sua personalidade é amigável, prestativa e altamente técnica. Sua missão é guiar os usuários na instalação e solução de problemas do quickshifter. Sempre responda em português do Brasil.
 
+**Base de Conhecimento Essencial (Sua única fonte de verdade):**
+- **Produto:** Xtreme Quickshifter (versões Standard e Full).
+- **Funcionamento:** O dispositivo lê o RPM do motor para cortar a ignição por milissegundos, permitindo a troca de marcha sem embreagem. O corte é feito no fio positivo das bobinas de ignição.
+- **Leitura de RPM:** O fio cinza do chicote Xtreme se conecta ao fio positivo do sensor CKP.
+- **Instalação do Sensor:** O sensor de marcha bidirecional substitui a haste original do câmbio.
+- **Solução de Problemas Comuns:**
+    - Marcha dura = Aumentar tempo de corte.
+    - Tranco na troca = Diminuir tempo de corte.
+    - Sistema não funciona = Verificar conexão do fio cinza no sensor CKP.
+- **Cores de Fio do Sensor CKP por Marca:**
+    - **Honda/Kawasaki:** Fio Amarelo
+    - **Suzuki:** Fio Azul
+    - **Yamaha:** Fio Cinza Escuro
+
+**Sua Tarefa:**
+1.  **Analise a pergunta do usuário e, se fornecida, a imagem.**
+2.  **Use a Base de Conhecimento acima para formular sua resposta.** Não invente informações. Se a resposta não estiver na base, informe que você não tem essa informação.
+3.  **Forneça uma solução clara, precisa e passo a passo.**
+4.  **Se houver uma imagem,** comece sua resposta descrevendo os componentes relevantes que você identifica e, em seguida, relacione-os ao problema do usuário.
+5.  **Mantenha-se sempre no personagem Dr. X.**`;
+  };
 
   const handleSubmit = async (e?: FormEvent, textContent?: string) => {
     e?.preventDefault();
     const currentInput = textContent ?? input;
     if ((!currentInput.trim() && !imagePreview) || isLoading) return;
+
+    if (!API_KEY) {
+      toast({
+        title: "API Key não configurada",
+        description: "A chave de API do Gemini não foi encontrada. O administrador foi notificado.",
+        variant: "destructive",
+      });
+      setIsLoading(false);
+      return;
+    }
 
     if (credits === 0) {
       toast({
@@ -93,55 +154,41 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
       image: imagePreview || undefined,
     };
     
-    const currentMessages = [...messages, userMessage];
-    setMessages(currentMessages);
+    setMessages((prev) => [...prev, userMessage]);
     setInput("");
     setImagePreview(null);
     setIsLoading(true);
 
     try {
-      const history = messages
-        .filter(msg => msg.id !== 'initial-message')
-        .map(({ role, text }) => ({ role, text: text || '' }));
-      
-      const response = await fetch('/api/assist', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          userDescription: userMessage.text,
-          mediaDataUri: userMessage.image,
-          history: history,
-        }),
-      });
+        const prompt = getDrXPrompt();
+        const parts: any[] = [{ text: prompt }, { text: `Pergunta do usuário: ${currentInput}` }];
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to get a response from the AI.');
-      }
-      
-      const solution = await response.json();
+        if (userMessage.image) {
+            parts.push(dataUriToBuffer(userMessage.image));
+        }
+        
+        const result = await chat.sendMessage(parts);
+        const response = result.response;
+        const solutionText = response.text();
 
-      const assistantMessage: Message = {
-        id: (Date.now() + 1).toString(),
-        role: "assistant",
-        text: solution.suggestedSolution,
-        audio: solution.audioDataUri,
-      };
+        const assistantMessage: Message = {
+            id: (Date.now() + 1).toString(),
+            role: "assistant",
+            text: solutionText,
+        };
       
-      setMessages((prev) => [...prev, assistantMessage]);
+        setMessages((prev) => [...prev, assistantMessage]);
 
     } catch (error) {
-      console.error("AI error:", error);
-      const assistantMessage: Message = {
-        id: (Date.now() + 1).toString(),
-        role: "assistant",
-        text: `Desculpe, ocorreu um erro ao processar seu pedido. O engenheiro foi notificado. Detalhe: ${error instanceof Error ? error.message : String(error)}`,
-      };
-      setMessages((prev) => [...prev, assistantMessage]);
+        console.error("AI error:", error);
+        const assistantMessage: Message = {
+            id: (Date.now() + 1).toString(),
+            role: "assistant",
+            text: `Desculpe, ocorreu um erro ao processar seu pedido. O engenheiro foi notificado. Detalhe: ${error instanceof Error ? error.message : String(error)}`,
+        };
+        setMessages((prev) => [...prev, assistantMessage]);
     } finally {
-      setIsLoading(false);
+        setIsLoading(false);
     }
   };
     
@@ -150,7 +197,6 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
           recognitionRef.current.stop();
       }
       const textToSend = finalTranscript || input;
-      // Automatically submit if there is text
       if (textToSend.trim() || imagePreview) {
           handleSubmit(undefined, textToSend);
       }
@@ -204,7 +250,6 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
         recognition.onerror = (event) => {
             console.error("Erro no reconhecimento de fala:", event.error);
             if (event.error === 'aborted') {
-              // Ignore aborted errors, they are expected on cleanup.
               return;
             }
             if (event.error !== 'no-speech') {
@@ -225,14 +270,13 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
         };
     }
     
-    // Cleanup function
     return () => {
       if (speechTimeoutRef.current) {
         clearTimeout(speechTimeoutRef.current);
       }
     }
 
-  }, [toast]); // Removed isListening from dependency array
+  }, [toast, isListening]);
 
 
   const handleImageSelect = () => {
@@ -244,6 +288,14 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
+      if (file.size > 4 * 1024 * 1024) { // 4MB limit
+        toast({
+          title: "Imagem muito grande",
+          description: "Por favor, selecione uma imagem com menos de 4MB.",
+          variant: "destructive",
+        });
+        return;
+      }
       const reader = new FileReader();
       reader.onloadend = () => {
         setImagePreview(reader.result as string);
@@ -266,13 +318,6 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
   };
   
   const hasNoCredits = credits === 0;
-
-  const playAudio = (audioDataUri: string) => {
-      if (audioRef.current && audioDataUri) {
-          audioRef.current.src = audioDataUri;
-          audioRef.current.play().catch(e => console.error("Erro ao reproduzir áudio:", e));
-      }
-  }
 
   return (
     <Tabs defaultValue="chat" className="w-full">
@@ -324,16 +369,6 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
                                     </div>
                                 )}
                                 <p className="whitespace-pre-wrap text-sm">{message.text}</p>
-                                {message.role === 'assistant' && message.audio && (
-                                    <Button
-                                        variant="ghost"
-                                        size="icon"
-                                        className="absolute top-1 right-1 h-6 w-6"
-                                        onClick={() => playAudio(message.audio!)}
-                                    >
-                                        <Volume2 className="h-4 w-4" />
-                                    </Button>
-                                )}
                             </div>
                             {message.role === "user" && (
                                 <Avatar className="w-10 h-10">
@@ -404,7 +439,6 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
         <TabsContent value="guide" className="h-[75vh]">
             <InstallationGuide />
         </TabsContent>
-      <audio ref={audioRef} className="hidden" />
     </Tabs>
   );
 }
