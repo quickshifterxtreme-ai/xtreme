@@ -7,7 +7,6 @@
 import {ai} from '@/ai/genkit';
 import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'zod';
-import wav from 'wav';
 
 // Define the input schema for the text-to-speech flow.
 export const textToSpeechInputSchema = z.object({
@@ -20,31 +19,6 @@ export const textToSpeechOutputSchema = z.object({
   audioSrc: z.string(),
 });
 export type TextToSpeechOutput = z.infer<typeof textToSpeechOutputSchema>;
-
-/**
- * Converts PCM audio data to a WAV file format and returns it as a Base64 encoded string.
- * @param pcmData The PCM audio data as a Buffer.
- * @returns A promise that resolves to the Base64 encoded WAV audio string.
- */
-async function toWav(pcmData: Buffer): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const writer = new wav.Writer({
-      channels: 1,
-      sampleRate: 24000,
-      bitDepth: 16,
-    });
-
-    const bufs: any[] = [];
-    writer.on('error', reject);
-    writer.on('data', (d) => bufs.push(d));
-    writer.on('end', () => {
-      resolve(Buffer.concat(bufs).toString('base64'));
-    });
-
-    writer.write(pcmData);
-    writer.end();
-  });
-}
 
 const textToSpeechFlow = ai.defineFlow(
   {
@@ -71,16 +45,9 @@ const textToSpeechFlow = ai.defineFlow(
       throw new Error('No audio content returned from the API.');
     }
 
-    // Convert the returned PCM audio data to WAV format.
-    const audioBuffer = Buffer.from(
-      media.url.substring(media.url.indexOf(',') + 1),
-      'base64'
-    );
-    const wavBase64 = await toWav(audioBuffer);
-
-    // Return the audio as a data URI.
+    // Return the audio as a data URI. The API returns MP3 audio in a base64-encoded data URI.
     return {
-      audioSrc: `data:audio/wav;base64,${wavBase64}`,
+      audioSrc: media.url,
     };
   }
 );
