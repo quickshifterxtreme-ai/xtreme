@@ -110,11 +110,11 @@ const suggestSolutionTextFlow = ai.defineFlow(
     outputSchema: TextSolutionOutputSchema,
   },
   async (input) => {
-    const textResponse = await prompt(input);
-    if (!textResponse.output) {
+    const {output} = await prompt(input);
+    if (!output) {
       throw new Error('No text solution generated.');
     }
-    return textResponse.output;
+    return output;
   }
 );
 
