@@ -133,14 +133,10 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
 
     setAudioLoadingId(messageId);
     try {
-        const ttsResponse = await fetch(`https://generativelanguage.googleapis.com/v1beta/text:synthesize?key=${API_KEY}`, {
+        const ttsResponse = await fetch(`/api/audio`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                input: { text: text },
-                voice: { languageCode: 'pt-BR', name: 'pt-BR-Standard-B' },
-                audioConfig: { audioEncoding: 'MP3' }
-            }),
+            body: JSON.stringify({ text }),
         });
 
       if (!ttsResponse.ok) {
@@ -151,16 +147,14 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
       
       const ttsData = await ttsResponse.json();
 
-      if (!ttsData.audioContent) {
+      if (!ttsData.audioSrc) {
         throw new Error("Resposta de áudio inválida da API.");
       }
 
-      const audioSrc = `data:audio/mp3;base64,${ttsData.audioContent}`;
-
       if (audioRef.current) {
-        audioRef.current.src = audioSrc;
+        audioRef.current.src = ttsData.audioSrc;
       } else {
-        audioRef.current = new Audio(audioSrc);
+        audioRef.current = new Audio(ttsData.audioSrc);
       }
       
       audioRef.current.play();
@@ -435,7 +429,7 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
                                 )}
                                 <div className="flex items-center justify-between gap-4">
                                   <p className="whitespace-pre-wrap text-sm">{message.text}</p>
-                                  {message.role === 'assistant' && (
+                                  {message.role === 'assistant' && message.id !== 'initial-message' && (
                                   <Button
                                     variant="ghost"
                                     size="icon"
