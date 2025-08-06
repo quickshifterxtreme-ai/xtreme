@@ -50,9 +50,7 @@ export default function InstallationAssistant() {
   };
 
   useEffect(() => {
-    if (messages.length > 1 || isLoading) {
-      scrollToBottom();
-    }
+    scrollToBottom();
   }, [messages, isLoading]);
 
   useEffect(() => {
@@ -186,7 +184,7 @@ export default function InstallationAssistant() {
       <CardContent className="flex flex-col flex-1 min-h-0 p-0">
           <ScrollArea className="flex-1 px-6 pt-6">
               <div className="flex flex-col gap-6">
-              {messages.length === 0 && !isLoading && (
+              {messages.length === 1 && !isLoading && (
                 <div className="flex flex-col items-center justify-center text-center text-muted-foreground h-full p-8">
                   <MessageSquare className="w-16 h-16 mb-4" />
                   <p className="text-lg">Faça qualquer pergunta sobre a instalação do Quickshifter Xtreme.</p>
@@ -269,7 +267,7 @@ export default function InstallationAssistant() {
                 />
 
                 <div className="absolute right-1 flex items-center">
-                    <Button type="button" variant="ghost" size="icon" onClick={handleMicClick} disabled={isLoading || !recognitionRef.current} className={cn("text-muted-foreground", isListening && "text-primary")}>
+                    <Button type="button" variant="ghost" size="icon" onClick={handleMicClick} disabled={isLoading || !recognitionRef.current} className={cn(isListening && "text-primary")}>
                         <Mic className="w-5 h-5" />
                         <span className="sr-only">{isListening ? "Parar de ouvir" : "Ouvir"}</span>
                     </Button>
