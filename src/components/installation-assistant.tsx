@@ -1,7 +1,6 @@
 
 "use client";
 
-import { suggestSolutionBasedOnAnalysis, SuggestSolutionBasedOnAnalysisInput } from "@/ai/flows/suggest-solution-based-on-analysis";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -41,7 +40,6 @@ interface InstallationAssistantProps {
   onCreditConsumed: () => void;
   onBuyCredits: () => void;
 }
-
 
 export default function InstallationAssistant({ credits, onCreditConsumed, onBuyCredits }: InstallationAssistantProps) {
   const [messages, setMessages] = useState<Message[]>([initialMessage]);
@@ -107,13 +105,25 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
       .map(({ role, text }) => ({ role, text: text || '' }));
 
     try {
-      const apiInput: SuggestSolutionBasedOnAnalysisInput = {
-        userDescription: userMessage.text,
-        mediaDataUri: userMessage.image,
-        history: conversationHistory.slice(0, -1),
-      };
+      // NOTE: Replace with your actual Cloud Function URL
+      const response = await fetch('https://us-central1-xtreme-quickshifter-ai-assist.cloudfunctions.net/suggestSolution', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          userDescription: userMessage.text,
+          mediaDataUri: userMessage.image,
+          history: conversationHistory.slice(0, -1),
+        }),
+      });
 
-      const solution = await suggestSolutionBasedOnAnalysis(apiInput);
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to get a response from the AI.');
+      }
+      
+      const solution = await response.json();
       
       const assistantMessage: Message = {
         id: (Date.now() + 1).toString(),
@@ -129,7 +139,7 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
       const assistantMessage: Message = {
         id: (Date.now() + 1).toString(),
         role: "assistant",
-        text: "Desculpe, ocorreu um erro ao processar seu pedido. O engenheiro foi notificado. Por favor, tente novamente mais tarde.",
+        text: `Desculpe, ocorreu um erro ao processar seu pedido. O engenheiro foi notificado. Detalhe: ${error instanceof Error ? error.message : String(error)}`,
       };
       setMessages((prev) => [...prev, assistantMessage]);
     } finally {
