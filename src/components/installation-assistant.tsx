@@ -13,13 +13,6 @@ import { Bot, Image as ImageIcon, Loader2, MessageSquare, Mic, Send, User, X as 
 import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import InstallationGuide from "./installation-guide";
-import { GoogleGenerativeAI, HarmCategory, HarmBlockThreshold, Part } from "@google/generative-ai";
-
-// WARNING: This is not recommended for production apps.
-// Your API key is visible to anyone who views your source code.
-const API_KEY = "AIzaSyBQeR1WACAZNVPiDwMN0zgW1gDcW6NdQCg";
-
-const genAI = new GoogleGenerativeAI(API_KEY);
 
 interface Message {
   id: string;
@@ -48,24 +41,6 @@ interface InstallationAssistantProps {
   onBuyCredits: () => void;
 }
 
-// Helper function to convert data URI to a Part object for Gemini
-async function fileToGenerativePart(file: string) {
-  const match = file.match(/^data:(image\/\w+);base64,(.+)$/);
-  if (!match) {
-    throw new Error('Invalid data URI');
-  }
-  const mimeType = match[1];
-  const base64EncodedData = match[2];
-
-  return {
-    inlineData: {
-      data: base64EncodedData,
-      mimeType
-    },
-  };
-}
-
-
 export default function InstallationAssistant({ credits, onCreditConsumed, onBuyCredits }: InstallationAssistantProps) {
   const [messages, setMessages] = useState<Message[]>([initialMessage]);
   const [input, setInput] = useState("");
@@ -89,9 +64,8 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
 
   useEffect(() => {
     const lastMessage = messages[messages.length - 1];
-    if (lastMessage?.role === 'assistant' && lastMessage.audio && audioRef.current) {
-        audioRef.current.src = lastMessage.audio;
-        audioRef.current.play().catch(e => console.error("Erro ao reproduzir áudio:", e));
+    if (lastMessage?.role === 'assistant' && lastMessage.audio) {
+      playAudio(lastMessage.audio);
     }
   }, [messages]);
 
@@ -126,50 +100,34 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
     setIsLoading(true);
 
     try {
-      const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash-latest" });
-      const conversationHistory = currentMessages
+      const history = messages
         .filter(msg => msg.id !== 'initial-message')
-        .map(({ role, text }) => ({ role, parts: [{ text: text || '' }] }));
+        .map(({ role, text }) => ({ role, text: text || '' }));
       
-      const chat = model.startChat({
-        history: conversationHistory.slice(0, -1),
-        generationConfig: {
-          maxOutputTokens: 1000,
+      const response = await fetch('/api/assist', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
         },
+        body: JSON.stringify({
+          userDescription: userMessage.text,
+          mediaDataUri: userMessage.image,
+          history: history,
+        }),
       });
 
-      const prompt = `Você é o "Dr. X", um especialista sênior em mecânica de motocicletas e o cérebro por trás da instalação do produto "Xtreme Quickshifter". Sua personalidade é amigável, prestativa e altamente técnica. Sua missão é guiar os usuários na instalação e solução de problemas do quickshifter.
-
-      **Base de Conhecimento Essencial:**
-      - **Produto:** Xtreme Quickshifter (versões Standard e Full).
-      - **Funcionamento:** O dispositivo lê o RPM do motor para cortar a ignição por milissegundos, permitindo a troca de marcha sem embreagem. O corte é feito no fio positivo das bobinas de ignição.
-      - **Leitura de RPM:** O fio cinza do chicote Xtreme se conecta ao fio positivo do sensor CKP.
-      - **Instalação do Sensor:** O sensor de marcha bidirecional substitui a haste original do câmbio.
-      - **Solução de Problemas Comuns:**
-          - Marcha dura = Aumentar tempo de corte.
-          - Tranco na troca = Diminuir tempo de corte.
-          - Sistema não funciona = Verificar conexão do fio cinza no sensor CKP.
-
-      **Sua Tarefa:**
-      Analise a pergunta do usuário e, se fornecida, a imagem, para fornecer uma solução clara, precisa e passo a passo. Sempre se mantenha no personagem Dr. X e responda em português do Brasil.
-
-      **Pergunta do usuário:** "${userMessage.text}"`;
-
-      const imageParts: Part[] = [];
-      if (userMessage.image) {
-        const imagePart = await fileToGenerativePart(userMessage.image);
-        imageParts.push(imagePart);
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to get a response from the AI.');
       }
       
-      const result = await chat.sendMessage([prompt, ...imageParts]);
-      const response = result.response;
-      const solutionText = response.text();
+      const solution = await response.json();
 
       const assistantMessage: Message = {
         id: (Date.now() + 1).toString(),
         role: "assistant",
-        text: solutionText,
-        audio: "", // Placeholder for audio functionality
+        text: solution.suggestedSolution,
+        audio: solution.audioDataUri,
       };
       
       setMessages((prev) => [...prev, assistantMessage]);
@@ -310,7 +268,7 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
   const hasNoCredits = credits === 0;
 
   const playAudio = (audioDataUri: string) => {
-      if (audioRef.current) {
+      if (audioRef.current && audioDataUri) {
           audioRef.current.src = audioDataUri;
           audioRef.current.play().catch(e => console.error("Erro ao reproduzir áudio:", e));
       }
@@ -450,5 +408,3 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
     </Tabs>
   );
 }
-
-    
