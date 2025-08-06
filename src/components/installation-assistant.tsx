@@ -143,7 +143,7 @@ export default function InstallationAssistant() {
             </div>
         </header>
 
-        <div className={cn("flex flex-col flex-1 min-h-0", isOpen ? "block" : "hidden")}>
+        <div className={cn("flex flex-col flex-1 min-h-0", isOpen ? "flex" : "hidden")}>
             <ScrollArea className="flex-1 p-6">
                 <div className="flex flex-col gap-6">
                 {messages.map((message) => (
