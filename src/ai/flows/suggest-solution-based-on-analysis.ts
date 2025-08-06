@@ -1,163 +1,42 @@
 
 'use server';
-/**
- * @fileOverview This file defines a function to suggest the best course of action or solution based on the AI's analysis of an image or video of a Quickshifter Xtreme installation.
- * It also converts the suggested solution to speech.
- *
- * - suggestSolutionBasedOnAnalysis - An exported function that takes the input and returns the suggested solution and its audio.
- * - SuggestSolutionBasedOnAnalysisInput - The input type for the suggestSolutionBasedOnAnalysis function.
- * - SuggestSolutionBasedOnAnalysisOutput - The output type for the suggestSolutionBasedOnAnalysis function.
- */
 
-import {z} from 'genkit';
-import {ai} from '../genkit';
-import {textToSpeech} from './text-to-speech';
-
-const MessageSchema = z.object({
-  role: z.enum(['user', 'assistant']),
-  text: z.string(),
-});
+import { z } from 'zod';
 
 const SuggestSolutionBasedOnAnalysisInputSchema = z.object({
-  userDescription: z
-    .string()
-    .describe('The user provided description of the installation or problem.'),
-  mediaDataUri: z
-    .string()
-    .optional()
-    .describe(
-      "A photo or video of the installation, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
-    ),
-  history: z
-    .array(MessageSchema)
-    .optional()
-    .describe('The conversation history.'),
+  userDescription: z.string(),
+  mediaDataUri: z.string().optional(),
+  history: z.array(z.object({
+    role: z.enum(['user', 'assistant']),
+    text: z.string(),
+  })).optional(),
 });
-export type SuggestSolutionBasedOnAnalysisInput = z.infer<
-  typeof SuggestSolutionBasedOnAnalysisInputSchema
->;
+
+export type SuggestSolutionBasedOnAnalysisInput = z.infer<typeof SuggestSolutionBasedOnAnalysisInputSchema>;
 
 const SuggestSolutionBasedOnAnalysisOutputSchema = z.object({
-  suggestedSolution: z
-    .string()
-    .describe(
-      'The suggested solution or course of action based on the analysis.'
-    ),
-  audioDataUri: z.string().describe('The audio data URI of the suggested solution.'),
+  suggestedSolution: z.string(),
+  audioDataUri: z.string().optional(),
 });
-export type SuggestSolutionBasedOnAnalysisOutput = z.infer<
-  typeof SuggestSolutionBasedOnAnalysisOutputSchema
->;
 
-const PROMPT = `Você é o Dr. X, um assistente de IA especialista em fornecer soluções para problemas de instalação do Quickshifter Xtreme em motos.
-Sua única função é ajudar com a instalação. Com base na descrição do problema pelo usuário, no histórico da conversa e, se fornecida, na análise da imagem, sugira o melhor curso de ação ou a solução mais apropriada.
+export type SuggestSolutionBasedOnAnalysisOutput = z.infer<typeof SuggestSolutionBasedOnAnalysisOutputSchema>;
 
-**Processo de Análise de Imagem:**
-1.  **Identificação de Objetos:** Se uma imagem for fornecida, sua primeira tarefa é identificar e listar os componentes relevantes do Quickshifter Xtreme ou da motocicleta visíveis na imagem.
-2.  **Análise e Diagnóstico:** Após listar os componentes, analise a imagem em busca de erros de instalação, conexões incorretas ou melhorias potenciais.
-3.  **Sugestão:** Use a identificação e a análise para informar sua sugestão final.
+// This is a placeholder. In a real scenario, you would call an AI model.
+export async function suggestSolutionBasedOnAnalysis(input: SuggestSolutionBasedOnAnalysisInput): Promise<SuggestSolutionBasedOnAnalysisOutput> {
+  console.log('Received input for analysis:', input);
 
-Lembre-se do que foi dito anteriormente para fornecer respostas contextuais e não pedir informações que já foram fornecidas.
-Se o usuário perguntar sobre qualquer outro tópico, responda educadamente que você só pode ajudar com a instalação do Quickshifter Xtreme.
-Responda sempre em português.
+  // Placeholder logic to simulate AI response
+  let suggestedSolution = "Desculpe, a conexão com a IA está temporariamente indisponível. Por favor, verifique a configuração do servidor.";
 
-Base de Conhecimento do Quickshifter Xtreme:
-
-1.  **Princípio de Funcionamento:**
-    *   O sistema lê o RPM do motor em tempo real para aplicar o tempo de corte exato.
-    *   O corte de ignição é feito no fio positivo das bobinas.
-    *   Tempos de corte variam com o RPM para trocas de marcha suaves e eficientes.
-    *   Padrão de fábrica: 80ms (3-5k RPM), 75ms (5-7k RPM), 70ms (7-9k RPM), 65ms (9-11k RPM), 60ms (11-13k RPM), 55ms (acima de 13k RPM).
-    *   O sistema só funciona com a leitura de RPM ativa.
-
-2.  **Instalação:**
-    *   **Fiação:** Conectar chicote nas bobinas, fio cinza no positivo do sensor CKP (pulso), fio preto no negativo da bateria.
-    *   **Cores do fio do sensor CKP:** Honda/Kawasaki: amarelo; Suzuki: azul; Yamaha: cinza escuro.
-    *   **Importante:** Usar um multímetro para confirmar o fio positivo das bobinas, especialmente em bobinas simples, para não queimar a ECU.
-    *   **Conexão do sinal de RPM:** Usar o clipe vermelho para unir o fio cinza do chicote ao fio do CKP. A conexão deve ser perfeita.
-    *   **Sensor de Marcha:** É bidirecional, robusto (contato seco de inox) e não deve ter cintas plásticas em seu eixo móvel.
-
-3.  **Solução de Problemas:**
-    *   **Marcha dura ou pesada para engatar:** O tempo de corte está muito baixo na faixa de RPM em que o problema ocorre. Aumente o tempo de corte.
-    *   **Trancos na troca de marcha:** O tempo de corte está muito alto. Diminua o tempo de corte.
-    *   **Sistema não funciona:** Verifique a conexão do fio de leitura de RPM (fio cinza no sensor CKP). Sem leitura de RPM, o sistema não ativa nenhuma função.
-    *   **Luz de injeção acesa após instalação:** Pode ter ocorrido ao ligar a chave da moto com algum sensor desconectado. Necessário apagar com scanner. Não é um defeito do quickshifter.
-
-4.  **Advertências Importantes:**
-    *   Use o chicote específico para o modelo e montadora da moto. Usar um chicote de outra marca/modelo pode danificar a ECU, pois o lado do fio positivo na bobina pode ser diferente.
-    *   Ao adquirir um produto usado, certifique-se de que é para a sua moto.
-    *   O sistema se alimenta com 12V do fio amarelo do chicote (que vem do pós-chave da moto) e envia o sinal para as bobinas pelo fio azul.
-`;
-
-const prompt = ai.definePrompt(
-  {
-    name: 'suggestSolutionPrompt',
-    input: {schema: SuggestSolutionBasedOnAnalysisInputSchema},
-    output: {schema: z.string()},
-    prompt: `
-      ${PROMPT}
-
-      {{#if history}}
-      Histórico da Conversa:
-      {{#each history}}
-      - {{role}}: {{text}}
-      {{/each}}
-      {{/if}}
-
-      User Description: {{{userDescription}}}
-      {{#if mediaDataUri}}
-      Photo: {{media url=mediaDataUri}}
-      {{/if}}
-    `,
-  },
-  async input => {
-    let historySection = '';
-    if (input.history && input.history.length > 0) {
-      historySection = `Histórico da Conversa:\n${input.history
-        .map(m => `- ${m.role}: ${m.text}`)
-        .join('\n')}`;
-    }
-
-    const fullPrompt = [
-      {text: PROMPT},
-      {text: historySection},
-      {text: `User Description: ${input.userDescription}`},
-    ];
-
-    if (input.mediaDataUri) {
-      fullPrompt.push({media: {url: input.mediaDataUri}});
-    }
-
-    return {
-      prompt: fullPrompt,
-    };
+  if (input.userDescription) {
+    suggestedSolution = `Analisando sua descrição: "${input.userDescription}". `;
   }
-);
 
-const getSolutionAndSpeechFlow = ai.defineFlow(
-  {
-    name: 'getSolutionAndSpeechFlow',
-    inputSchema: SuggestSolutionBasedOnAnalysisInputSchema,
-    outputSchema: SuggestSolutionBasedOnAnalysisOutputSchema,
-  },
-  async input => {
-    const {output: suggestedSolution} = await prompt(input);
-
-    if (!suggestedSolution) {
-      throw new Error('No solution suggested.');
-    }
-
-    const audioOutput = await textToSpeech(suggestedSolution);
-
-    return {
-      suggestedSolution: suggestedSolution,
-      audioDataUri: audioOutput.audioDataUri,
-    };
+  if (input.mediaDataUri) {
+    suggestedSolution += "A imagem foi recebida, mas a análise de imagem está temporariamente desativada.";
   }
-);
-
-export async function suggestSolutionBasedOnAnalysis(
-  input: SuggestSolutionBasedOnAnalysisInput
-): Promise<SuggestSolutionBasedOnAnalysisOutput> {
-  return getSolutionAndSpeechFlow(input);
+  
+  return {
+    suggestedSolution,
+  };
 }
