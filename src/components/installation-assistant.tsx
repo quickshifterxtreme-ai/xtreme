@@ -105,8 +105,7 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
       .map(({ role, text }) => ({ role, text: text || '' }));
 
     try {
-      // NOTE: Replace with your actual Cloud Function URL
-      const response = await fetch('https://us-central1-xtreme-quickshifter-ai-assist.cloudfunctions.net/suggestSolution', {
+      const response = await fetch('/api/assist', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
