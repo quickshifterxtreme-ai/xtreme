@@ -47,6 +47,7 @@ const prompt = ai.definePrompt({
     suggestedSolution: z.string().describe('The suggested solution or course of action based on the analysis.'),
     imageUrl: z.string().optional().describe('An optional URL of an image to illustrate the response.'),
   })},
+  model: 'googleai/gemini-1.5-pro-latest',
   prompt: `Você é o Dr. X, um assistente de IA especialista em fornecer soluções para problemas de instalação do Quickshifter Xtreme em motos.
 Sua única função é ajudar com a instalação. Com base na análise da IA, na descrição do problema pelo usuário e no histórico da conversa, sugira o melhor curso de ação ou a solução mais apropriada.
 Lembre-se do que foi dito anteriormente para fornecer respostas contextuais e não pedir informações que já foram fornecidas.
@@ -144,7 +145,7 @@ const suggestSolutionBasedOnAnalysisFlow = ai.defineFlow(
     const audioResponse = await ai.generate({
       model: googleAI.model('gemini-2.5-flash-preview-tts'),
       config: {
-        responseModalities: ['AUDIO'],
+        responseModalities: ['AUDIO', 'TEXT'],
         speechConfig: {
           voiceConfig: {
             prebuiltVoiceConfig: {
