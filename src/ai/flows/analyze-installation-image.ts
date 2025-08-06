@@ -36,7 +36,7 @@ const analyzeInstallationImagePrompt = ai.definePrompt({
   name: 'analyzeInstallationImagePrompt',
   input: {schema: AnalyzeInstallationImageInputSchema},
   output: {schema: AnalyzeInstallationImageOutputSchema},
-  model: 'googleai/gemini-1.5-flash',
+  model: 'googleai/gemini-1.5-pro',
   prompt: `Você é um assistente de IA especialista em analisar instalações do Quickshifter Xtreme para motos.
 Sua única função é analisar a imagem fornecida e fornecer feedback sobre erros ou melhorias na instalação do Quickshifter Xtreme.
 Seja específico e forneça instruções claras sobre como corrigir quaisquer problemas.
