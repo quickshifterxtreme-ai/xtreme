@@ -24,6 +24,13 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  serverActions: {
+    bodySizeLimit: '4.5mb',
+    serverActions: true,
+    // Extending the timeout for AI operations
+    // @ts-ignore
+    executionTimeout: 120, // 120 seconds
+  }
 };
 
 export default nextConfig;
