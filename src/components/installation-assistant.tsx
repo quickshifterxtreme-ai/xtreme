@@ -369,6 +369,7 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
                     </ScrollArea>
                     
                     <div className="p-4 border-t border-border bg-card rounded-b-lg">
+                        <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept="image/*" />
                         {imagePreview && !hasNoCredits && (
                         <div className="p-2 relative w-24">
                             <Image src={imagePreview} alt="Pré-visualização" width={80} height={80} className="rounded-md object-cover" />
@@ -419,5 +420,3 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
     </Tabs>
   );
 }
-
-    
