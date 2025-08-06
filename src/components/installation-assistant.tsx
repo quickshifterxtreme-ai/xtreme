@@ -130,32 +130,40 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
       setAudioLoadingId(null);
       return;
     }
-  
+
     setAudioLoadingId(messageId);
     try {
+      // Correct endpoint and payload for Gemini TTS
       const ttsResponse = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${API_KEY}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model: "models/gemini-2.5-flash-preview-tts",
-          prompt: text,
-          config: {
-            responseModalities: ["AUDIO"],
-            speechConfig: {
-              voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Algenib' } },
-            },
-          },
-        }),
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+              model: "models/gemini-2.5-flash-preview-tts",
+              prompt: text,
+              config: {
+                  responseModalities: ["AUDIO"],
+                  speechConfig: {
+                      voiceConfig: {prebuiltVoiceConfig: {voiceName: 'Algenib'}},
+                  },
+              },
+          }),
       });
-  
+
       if (!ttsResponse.ok) {
-        throw new Error('Falha ao gerar áudio. ' + (await ttsResponse.text()));
+        const errorText = await ttsResponse.text();
+        console.error("TTS API Error:", errorText);
+        throw new Error(`Falha ao gerar áudio. Status: ${ttsResponse.status}`);
       }
-  
+      
       const ttsData = await ttsResponse.json();
+
+      if (!ttsData.message || !ttsData.message.content || !ttsData.message.content[0].media.content) {
+        throw new Error("Resposta de áudio inválida da API.");
+      }
+
       const audioContent = ttsData.message.content[0].media.content;
       const audioSrc = `data:audio/wav;base64,${audioContent}`;
-  
+
       if (audioRef.current) {
         audioRef.current.src = audioSrc;
       } else {
@@ -164,7 +172,15 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
       
       audioRef.current.play();
       audioRef.current.onended = () => setAudioLoadingId(null);
-  
+      audioRef.current.onerror = () => {
+         toast({
+            title: "Erro de Áudio",
+            description: `Não foi possível tocar a resposta em áudio.`,
+            variant: "destructive",
+          });
+          setAudioLoadingId(null);
+      }
+
     } catch (error) {
       console.error("Erro no Text-to-Speech:", error);
       toast({
@@ -516,5 +532,7 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
     </Tabs>
   );
 }
+
+    
 
     
