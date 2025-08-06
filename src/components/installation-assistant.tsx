@@ -25,7 +25,7 @@ export default function InstallationAssistant() {
     {
       id: 'initial',
       role: 'assistant',
-      text: "Olá! Bem-vindo ao Assistente de Instalação IA do Quickshifter Xtreme. Estou aqui para te ajudar em cada passo. Para começarmos com segurança, por favor, certifique-se de que seu veículo está desligado, em uma superfície plana e com o freio de mão acionado. Você já preparou o veículo?"
+      text: "Olá! Eu sou o Dr. X, seu Assistente de Instalação IA do Quickshifter Xtreme. Estou aqui para te ajudar em cada passo. Para começarmos com segurança, por favor, certifique-se de que seu veículo está desligado, em uma superfície plana e com o freio de mão acionado. Você já preparou o veículo?"
     }
   ]);
   const [input, setInput] = useState("");
@@ -130,7 +130,7 @@ export default function InstallationAssistant() {
             <header className="flex items-center justify-between p-4 border-b border-border cursor-pointer" onClick={() => setIsOpen(!isOpen)}>
                 <div className="flex items-center gap-3">
                     <Bot className="w-8 h-8 text-primary"/>
-                    <h1 className="text-xl md:text-2xl font-headline font-bold text-foreground">Assistente IA</h1>
+                    <h1 className="text-xl md:text-2xl font-headline font-bold text-foreground">Dr. X</h1>
                 </div>
                 <div className="flex items-center gap-4">
                     <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20">
