@@ -91,7 +91,7 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
   };
   
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined" || recognitionRef.current) return;
 
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
@@ -103,6 +103,8 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
     recognition.continuous = true;
     recognition.interimResults = true;
     recognition.lang = 'pt-BR';
+    
+    recognitionRef.current = recognition;
 
     recognition.onresult = (event) => {
         if (speechTimeoutRef.current) {
@@ -131,6 +133,10 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
 
     recognition.onerror = (event) => {
         console.error("Erro no reconhecimento de fala:", event.error);
+        if (event.error === 'aborted') {
+          // Ignore aborted errors, they are expected on cleanup.
+          return;
+        }
         if (event.error !== 'no-speech') {
             toast({
                 variant: 'destructive',
@@ -148,7 +154,6 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
         }
     };
     
-    recognitionRef.current = recognition;
 
     // Cleanup function
     return () => {
@@ -160,7 +165,7 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
       }
     }
 
-  }, [toast, isListening]); // re-run when isListening changes to handle onspeechend correctly
+  }, [toast, isListening]); // isListening is kept to re-evaluate onspeechend context correctly
 
 
   const handleImageSelect = () => {
@@ -416,5 +421,7 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
     </Tabs>
   );
 }
+
+    
 
     
