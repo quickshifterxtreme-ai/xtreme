@@ -75,6 +75,20 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
     }
   }, [messages]);
 
+  const stopListeningAndSubmit = () => {
+    if (recognitionRef.current) {
+        recognitionRef.current.stop();
+    }
+    // Automatically submit if there is text
+    if (input.trim()) {
+      setTimeout(() => {
+          if (formRef.current) {
+              formRef.current.requestSubmit();
+          }
+      }, 100);
+    }
+  };
+
   useEffect(() => {
     if (typeof window === "undefined") return;
 
@@ -134,19 +148,7 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
 
   }, [toast]);
 
-  const stopListeningAndSubmit = () => {
-    if (recognitionRef.current) {
-        recognitionRef.current.stop();
-    }
-    // Automatically submit if there is text
-    if (input.trim()) {
-      setTimeout(() => {
-          if (formRef.current) {
-              formRef.current.requestSubmit();
-          }
-      }, 100);
-    }
-  };
+
 
   const handleImageSelect = () => {
     if (fileInputRef.current) {
