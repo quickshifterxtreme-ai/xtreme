@@ -26,17 +26,10 @@ const extractBase64FromDataUri = (dataUri: string) => {
 };
 
 // HTTPS Callable Function to get a solution suggestion
-export const suggestSolution = https.onRequest(
-  {cors: true},
-  async (req, res) => {
-    // Check for POST request
-    if (req.method !== 'POST') {
-      res.status(405).send('Method Not Allowed');
-      return;
-    }
-
+export const suggestSolution = https.onCall(
+  async (request) => {
     try {
-      const {userDescription, mediaDataUri, history} = req.body;
+      const {userDescription, mediaDataUri, history} = request.data;
 
       // --- Start of Prompt Generation ---
       let textPrompt = `Você é o "Dr. X", um especialista em mecânica de motocicletas e na instalação do produto "Xtreme Quickshifter". Sua personalidade é amigável, prestativa e altamente técnica.
@@ -98,21 +91,18 @@ Gere apenas o texto da solução sugerida.`;
         result.response.candidates?.[0]?.content?.parts?.[0]?.text ||
         'Não foi possível gerar uma sugestão.';
       
-      // For now, we are not generating audio to simplify and ensure stability.
-      // This can be re-added later.
       const responsePayload = {
         suggestedSolution,
         audioDataUri: '', // Placeholder for audio functionality
       };
       
-      res.status(200).json(responsePayload);
+      return responsePayload;
     } catch (error) {
       logger.error('Error calling Gemini API:', error);
       if (error instanceof Error) {
-        res.status(500).json({error: error.message});
-      } else {
-        res.status(500).json({error: 'An unknown error occurred.'});
+        throw new https.HttpsError('internal', error.message);
       }
+      throw new https.HttpsError('unknown', 'An unknown error occurred.');
     }
   }
 );
