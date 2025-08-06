@@ -55,7 +55,6 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const speechTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const formRef = useRef<HTMLFormElement>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const { toast } = useToast();
 
@@ -76,9 +75,10 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
   }, [messages]);
 
 
-  const handleSubmit = async (e?: FormEvent) => {
+  const handleSubmit = async (e?: FormEvent, textContent?: string) => {
     e?.preventDefault();
-    if ((!input.trim() && !imagePreview) || isLoading) return;
+    const currentInput = textContent ?? input;
+    if ((!currentInput.trim() && !imagePreview) || isLoading) return;
 
     if (credits === 0) {
       toast({
@@ -94,7 +94,7 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
     const userMessage: Message = {
       id: Date.now().toString(),
       role: "user",
-      text: input,
+      text: currentInput,
       image: imagePreview || undefined,
     };
     
@@ -145,16 +145,15 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
     }
   };
     
-  const stopListeningAndSubmit = () => {
-    if (recognitionRef.current) {
-        recognitionRef.current.stop();
-    }
-    // Automatically submit if there is text
-    setTimeout(() => {
-      if (input.trim() || imagePreview) {
-          handleSubmit();
+  const stopListeningAndSubmit = (finalTranscript?: string) => {
+      if (recognitionRef.current) {
+          recognitionRef.current.stop();
       }
-    }, 100);
+      const textToSend = finalTranscript || input;
+      // Automatically submit if there is text
+      if (textToSend.trim() || imagePreview) {
+          handleSubmit(undefined, textToSend);
+      }
   };
   
   useEffect(() => {
@@ -179,14 +178,18 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
             }
             
             let transcript = "";
+            let finalTranscript = "";
             for (let i = 0; i < event.results.length; i++) {
                 transcript += event.results[i][0].transcript;
+                 if (event.results[i].isFinal) {
+                    finalTranscript += event.results[i][0].transcript;
+                }
             }
             setInput(transcript);
             
             const lastResult = event.results[event.results.length - 1];
             if (lastResult.isFinal) {
-              stopListeningAndSubmit();
+              stopListeningAndSubmit(finalTranscript.trim());
             }
         };
         
@@ -381,7 +384,7 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
                             <Button onClick={onBuyCredits}>Comprar Mais Créditos</Button>
                         </div>
                         ) : (
-                        <form ref={formRef} onSubmit={handleSubmit} className="flex items-center gap-2">
+                        <form onSubmit={handleSubmit} className="flex items-center gap-2">
                             <Button type="button" variant="ghost" size="icon" onClick={handleImageSelect} disabled={isLoading}>
                                 <ImageIcon className="w-5 h-5" />
                                 <span className="sr-only">Enviar Imagem</span>
@@ -416,7 +419,5 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
     </Tabs>
   );
 }
-
-    
 
     
