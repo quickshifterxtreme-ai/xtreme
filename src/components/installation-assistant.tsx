@@ -1,6 +1,7 @@
 
 "use client";
 
+import { drXFlow } from "@/ai/flows/dr-x-flow";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,7 +10,6 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
-import { GoogleGenerativeAI } from "@google/generative-ai";
 import { Bot, Image as ImageIcon, Loader2, MessageSquare, Mic, Send, User, X as XIcon, AlertTriangle, Wrench, Volume2, Pause } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -41,29 +41,6 @@ interface InstallationAssistantProps {
   onBuyCredits: () => void;
 }
 
-// IMPORTANT: This key is hardcoded for demonstration purposes due to environment limitations.
-// For production applications, always use environment variables and a secure backend.
-const API_KEY = "AIzaSyBQeR1WACAZNVPiDwMN0zgW1gDcW6NdQCg";
-
-if (!API_KEY) {
-    console.warn("Chave de API do Gemini não encontrada. Por favor, configure a chave de API.");
-}
-
-const genAI = new GoogleGenerativeAI(API_KEY);
-
-const model = genAI.getGenerativeModel({
-    model: "gemini-1.5-flash-latest",
-});
-
-const chat = model.startChat({
-    history: [],
-    generationConfig: {
-      temperature: 0.9,
-      topK: 1,
-      topP: 1,
-      maxOutputTokens: 2048,
-    },
-});
 
 export default function InstallationAssistant({ credits, onCreditConsumed, onBuyCredits }: InstallationAssistantProps) {
   const [messages, setMessages] = useState<Message[]>([initialMessage]);
@@ -72,6 +49,8 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
   const [isLoading, setIsLoading] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [audioPlaying, setAudioPlaying] = useState<string | null>(null);
+  
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -88,130 +67,50 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
     scrollToBottom();
   }, [messages, isLoading]);
   
-  // Cleanup speech synthesis on component unmount
-  useEffect(() => {
-    return () => {
-      window.speechSynthesis?.cancel();
-    };
-  }, []);
-
-  function dataUriToBuffer(dataUri: string) {
-    const base64 = dataUri.split(',')[1];
-    const mimeType = dataUri.split(';')[0].split(':')[1];
-    return {
-      inlineData: {
-        data: base64,
-        mimeType: mimeType,
-      },
-    };
-  }
-  
-  const getDrXPrompt = () => {
-    return `Você é o "Dr. X", um especialista sênior em mecânica de motocicletas e o cérebro por trás da instalação do produto "Xtreme Quickshifter". Sua personalidade é amigável, prestativa e altamente técnica. Sua missão é guiar os usuários na instalação e solução de problemas do quickshifter. Sempre responda em português do Brasil.
-
-**Base de Conhecimento Essencial (Sua única fonte de verdade):**
-- **Produto:** Xtreme Quickshifter (versões Standard e Full).
-- **Funcionamento:** O dispositivo lê o RPM do motor para cortar a ignição por milissegundos, permitindo a troca de marcha sem embreagem. O corte é feito no fio positivo das bobinas de ignição.
-- **Leitura de RPM:** O fio cinza do chicote Xtreme se conecta ao fio positivo do sensor CKP.
-- **Instalação do Sensor:** O sensor de marcha bidirecional substitui a haste original do câmbio.
-- **Solução de Problemas Comuns:**
-    - Marcha dura = Aumentar tempo de corte.
-    - Tranco na troca = Diminuir tempo de corte.
-    - Sistema não funciona = Verificar conexão do fio cinza no sensor CKP.
-- **Cores de Fio do Sensor CKP por Marca:**
-    - **Honda/Kawasaki:** Fio Amarelo
-    - **Suzuki:** Fio Azul
-    - **Yamaha:** Fio Cinza Escuro
-
-**Sua Tarefa:**
-1.  **Analise a pergunta do usuário e, se fornecida, a imagem.**
-2.  **Use a Base de Conhecimento acima para formular sua resposta.** Não invente informações. Se a resposta não estiver na base, informe que você não tem essa informação.
-3.  **Forneça uma solução clara, precisa e passo a passo.**
-4.  **Se houver uma imagem,** comece sua resposta descrevendo os componentes relevantes que você identifica e, em seguida, relacione-os ao problema do usuário.
-5.  **Mantenha-se sempre no personagem Dr. X.**`;
-  };
-
-  const handleTextToSpeech = (messageId: string, text: string) => {
-    if (!('speechSynthesis' in window)) {
-        toast({
-            title: "Função não suportada",
-            description: "A síntese de voz não é suportada pelo seu navegador.",
-            variant: "destructive",
-        });
-        return;
-    }
-
+  const handleTextToSpeech = async (messageId: string, text: string) => {
     if (audioPlaying === messageId) {
-        window.speechSynthesis.cancel();
-        setAudioPlaying(null);
-        return;
+      audioRef.current?.pause();
+      setAudioPlaying(null);
+      return;
     }
-
-    if (window.speechSynthesis.speaking) {
-        window.speechSynthesis.cancel();
-    }
-
-    const utterance = new SpeechSynthesisUtterance(text);
-    
-    // Melhorias na voz
-    const voices = window.speechSynthesis.getVoices();
-    const googleVoice = voices.find(voice => voice.name === 'Google português do Brasil');
-    if (googleVoice) {
-        utterance.voice = googleVoice;
-    }
-    
-    utterance.lang = 'pt-BR';
-    utterance.rate = 1.1; // Velocidade da fala (ligeiramente mais rápido)
-    utterance.pitch = 1; // Tom da voz
-
-    utterance.onstart = () => {
-        setAudioPlaying(messageId);
-    };
-
-    utterance.onend = () => {
-        setAudioPlaying(null);
-    };
-
-    utterance.onerror = (event) => {
-        console.error("Speech synthesis error:", event.error);
-        toast({
-            title: "Erro de Áudio",
-            description: "Não foi possível reproduzir a mensagem.",
-            variant: "destructive",
-        });
-        setAudioPlaying(null);
-    };
-
-    // A lista de vozes pode carregar de forma assíncrona
-    if (voices.length === 0) {
-      window.speechSynthesis.onvoiceschanged = () => {
-        const updatedVoices = window.speechSynthesis.getVoices();
-        const updatedGoogleVoice = updatedVoices.find(voice => voice.name === 'Google português do Brasil');
-        if (updatedGoogleVoice) {
-            utterance.voice = updatedGoogleVoice;
-        }
-        window.speechSynthesis.speak(utterance);
-      };
-    } else {
-       window.speechSynthesis.speak(utterance);
+  
+    setAudioPlaying(messageId);
+  
+    try {
+      const ttsResponse = await fetch('/api/audio', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text }),
+      });
+  
+      if (!ttsResponse.ok) {
+        const errorText = await ttsResponse.text();
+        console.error("TTS API Error:", errorText);
+        throw new Error(`Falha ao gerar áudio. Status: ${ttsResponse.status}`);
+      }
+      
+      const ttsData = await ttsResponse.json();
+  
+      if (audioRef.current) {
+        audioRef.current.src = ttsData.audio;
+        await audioRef.current.play();
+      }
+    } catch (error) {
+      console.error("handleTextToSpeech error:", error);
+      toast({
+        title: "Erro de Áudio",
+        description: `Não foi possível reproduzir a mensagem. ${error instanceof Error ? error.message : ''}`,
+        variant: "destructive",
+      });
+      setAudioPlaying(null);
     }
   };
-  
+
 
   const handleSubmit = async (e?: FormEvent, textContent?: string) => {
     e?.preventDefault();
     const currentInput = textContent ?? input;
     if ((!currentInput.trim() && !imagePreview) || isLoading) return;
-
-    if (!API_KEY) {
-      toast({
-        title: "API Key não configurada",
-        description: "A chave de API do Gemini não foi encontrada. Por favor, adicione a chave diretamente no código.",
-        variant: "destructive",
-      });
-      setIsLoading(false);
-      return;
-    }
 
     if (credits === 0) {
       toast({
@@ -237,25 +136,19 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
     setIsLoading(true);
 
     try {
-        const prompt = getDrXPrompt();
-        const parts: any[] = [{ text: prompt }, { text: `Pergunta do usuário: ${currentInput}` }];
-
-        if (userMessage.image) {
-            parts.push(dataUriToBuffer(userMessage.image));
-        }
-        
-        const result = await chat.sendMessage(parts);
-        const response = result.response;
-        const solutionText = response.text();
+        const response = await drXFlow({
+          question: currentInput,
+          photoDataUri: userMessage.image,
+        });
 
         const assistantMessage: Message = {
             id: (Date.now() + 1).toString(),
             role: "assistant",
-            text: solutionText,
+            text: response,
         };
       
         setMessages((prev) => [...prev, assistantMessage]);
-        handleTextToSpeech(assistantMessage.id, assistantMessage.text);
+        await handleTextToSpeech(assistantMessage.id, assistantMessage.text);
 
     } catch (error) {
         console.error("AI error:", error);
@@ -395,10 +288,22 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
     }
   };
   
+  useEffect(() => {
+    if (audioRef.current) {
+      const handleAudioEnd = () => setAudioPlaying(null);
+      audioRef.current.addEventListener('ended', handleAudioEnd);
+      return () => {
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+        audioRef.current?.removeEventListener('ended', handleAudioEnd);
+      };
+    }
+  }, []);
+
   const hasNoCredits = credits === 0;
 
   return (
     <Tabs defaultValue="chat" className="w-full">
+      <audio ref={audioRef} className="hidden" />
         <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="chat"><Bot className="mr-2"/>Dr. X Chat</TabsTrigger>
             <TabsTrigger value="guide"><Wrench className="mr-2"/>Guia Rápido</TabsTrigger>
@@ -535,3 +440,4 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
     </Tabs>
   );
 }
+

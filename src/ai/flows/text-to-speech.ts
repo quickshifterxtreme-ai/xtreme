@@ -14,6 +14,7 @@ import {
   textToSpeechOutputSchema,
 } from '@/ai/schemas/text-to-speech';
 import wav from 'wav';
+import { z } from 'zod';
 
 /**
  * Converts PCM audio data to WAV format and returns it as a Base64 string.
@@ -59,7 +60,7 @@ const textToSpeechFlow = ai.defineFlow(
         responseModalities: ['AUDIO'],
         speechConfig: {
           voiceConfig: {
-            prebuiltVoiceConfig: {voiceName: 'Algenib'},
+            prebuiltVoiceConfig: {voiceName: 'Alloy'}, // Voz masculina
           },
         },
       },
