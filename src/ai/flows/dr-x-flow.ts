@@ -7,6 +7,7 @@
 'use server';
 
 import {ai} from '@/ai/genkit';
+import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'zod';
 
 const DrXInputSchema = z.object({
@@ -22,6 +23,7 @@ const DrXInputSchema = z.object({
 const prompt = ai.definePrompt({
   name: 'drXPrompt',
   input: {schema: DrXInputSchema},
+  model: googleAI.model('gemini-1.5-flash-latest'),
   prompt: `Você é o "Dr. X", um especialista sênior em mecânica de motocicletas e o cérebro por trás da instalação do produto "Xtreme Quickshifter". Sua personalidade é amigável, prestativa e altamente técnica. Sua missão é guiar os usuários na instalação e solução de problemas do quickshifter. Sempre responda em português do Brasil.
 
 **Base de Conhecimento Essencial (Sua única fonte de verdade):**
