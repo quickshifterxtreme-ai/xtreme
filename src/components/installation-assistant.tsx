@@ -10,7 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { GoogleGenerativeAI } from "@google/generative-ai";
-import { Bot, Image as ImageIcon, Loader2, MessageSquare, Mic, Send, User, X as XIcon, AlertTriangle, Wrench } from "lucide-react";
+import { Bot, Image as ImageIcon, Loader2, MessageSquare, Mic, Send, User, X as XIcon, AlertTriangle, Wrench, Volume2, Pause, Play } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import InstallationGuide from "./installation-guide";
@@ -71,10 +71,15 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isListening, setIsListening] = useState(false);
+  const [audioPlaying, setAudioPlaying] = useState<string | null>(null);
+  const [isAudioLoading, setIsAudioLoading] = useState<string | null>(null);
+
   const fileInputRef = useRef<HTMLInputElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const speechTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  
   const { toast } = useToast();
 
   const scrollToBottom = () => {
@@ -84,6 +89,16 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
   useEffect(() => {
     scrollToBottom();
   }, [messages, isLoading]);
+  
+  // Cleanup audio on component unmount
+  useEffect(() => {
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+      }
+    };
+  }, []);
 
   function dataUriToBuffer(dataUri: string) {
     const base64 = dataUri.split(',')[1];
@@ -120,6 +135,78 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
 4.  **Se houver uma imagem,** comece sua resposta descrevendo os componentes relevantes que você identifica e, em seguida, relacione-os ao problema do usuário.
 5.  **Mantenha-se sempre no personagem Dr. X.**`;
   };
+
+  const handleTextToSpeech = async (messageId: string, text: string) => {
+    if (audioPlaying === messageId) {
+      if (audioRef.current) {
+        audioRef.current.pause();
+      }
+      setAudioPlaying(null);
+      return;
+    }
+  
+    // Stop any currently playing audio
+    if (audioRef.current) {
+      audioRef.current.pause();
+    }
+  
+    setIsAudioLoading(messageId);
+    setAudioPlaying(null);
+  
+    try {
+      const ttsResponse = await fetch('/api/audio', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text }),
+      });
+  
+      if (!ttsResponse.ok) {
+        const errorText = await ttsResponse.text();
+        console.error("TTS API Error:", errorText);
+        throw new Error(`Falha ao gerar áudio. Status: ${ttsResponse.status}`);
+      }
+      
+      const ttsData = await ttsResponse.json();
+  
+      if (ttsData.audio) {
+        const audio = new Audio(ttsData.audio);
+        audioRef.current = audio;
+  
+        audio.oncanplaythrough = () => {
+          setIsAudioLoading(null);
+          setAudioPlaying(messageId);
+          audio.play();
+        };
+  
+        audio.onended = () => {
+          setAudioPlaying(null);
+        };
+
+        audio.onerror = (e) => {
+           console.error("Audio playback error:", e);
+           toast({
+              title: "Erro de Áudio",
+              description: "Não foi possível reproduzir o áudio.",
+              variant: "destructive",
+           });
+           setIsAudioLoading(null);
+           setAudioPlaying(null);
+        }
+  
+      } else {
+        throw new Error("Resposta da API de áudio está vazia.");
+      }
+    } catch (error) {
+      console.error(error);
+      toast({
+        title: "Erro de Text-to-Speech",
+        description: (error instanceof Error) ? error.message : "Ocorreu um erro desconhecido.",
+        variant: "destructive",
+      });
+      setIsAudioLoading(null);
+    }
+  };
+  
 
   const handleSubmit = async (e?: FormEvent, textContent?: string) => {
     e?.preventDefault();
@@ -355,7 +442,7 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
                                 <AvatarFallback><Bot className="text-primary"/></AvatarFallback>
                                 </Avatar>
                             )}
-                            <div className={cn("max-w-md rounded-lg p-3 shadow-md relative", message.role === "user" ? "bg-primary text-primary-foreground" : "bg-muted")}>
+                            <div className={cn("max-w-md rounded-lg p-3 shadow-md relative group", message.role === "user" ? "bg-primary text-primary-foreground" : "bg-muted")}>
                                 {message.image && (
                                     <div className="mb-2">
                                         <Image
@@ -369,6 +456,24 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
                                     </div>
                                 )}
                                 <p className="whitespace-pre-wrap text-sm">{message.text}</p>
+                                {message.role === 'assistant' && message.id !== 'initial-message' && (
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className="absolute -bottom-4 -right-2 h-8 w-8 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+                                    onClick={() => handleTextToSpeech(message.id, message.text)}
+                                    disabled={isAudioLoading !== null}
+                                >
+                                    {isAudioLoading === message.id ? (
+                                    <Loader2 className="h-4 w-4 animate-spin" />
+                                    ) : audioPlaying === message.id ? (
+                                    <Pause className="h-4 w-4" />
+                                    ) : (
+                                    <Volume2 className="h-4 w-4" />
+                                    )}
+                                    <span className="sr-only">Ouvir mensagem</span>
+                                </Button>
+                                )}
                             </div>
                             {message.role === "user" && (
                                 <Avatar className="w-10 h-10">
@@ -442,5 +547,3 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
     </Tabs>
   );
 }
-
-    
