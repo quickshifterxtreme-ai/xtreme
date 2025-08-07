@@ -10,7 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { GoogleGenerativeAI } from "@google/generative-ai";
-import { Bot, Image as ImageIcon, Loader2, MessageSquare, Mic, Send, User, X as XIcon, AlertTriangle, Wrench, Volume2, Pause, Play } from "lucide-react";
+import { Bot, Image as ImageIcon, Loader2, MessageSquare, Mic, Send, User, X as XIcon, AlertTriangle, Wrench, Volume2, Pause } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import InstallationGuide from "./installation-guide";
@@ -141,20 +141,28 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
         return;
     }
 
-    // If this message is currently playing, pause it.
     if (audioPlaying === messageId) {
         window.speechSynthesis.cancel();
         setAudioPlaying(null);
         return;
     }
 
-    // If another message is playing, stop it before starting a new one.
     if (window.speechSynthesis.speaking) {
         window.speechSynthesis.cancel();
     }
 
     const utterance = new SpeechSynthesisUtterance(text);
+    
+    // Melhorias na voz
+    const voices = window.speechSynthesis.getVoices();
+    const googleVoice = voices.find(voice => voice.name === 'Google português do Brasil');
+    if (googleVoice) {
+        utterance.voice = googleVoice;
+    }
+    
     utterance.lang = 'pt-BR';
+    utterance.rate = 1.1; // Velocidade da fala (ligeiramente mais rápido)
+    utterance.pitch = 1; // Tom da voz
 
     utterance.onstart = () => {
         setAudioPlaying(messageId);
@@ -174,7 +182,19 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
         setAudioPlaying(null);
     };
 
-    window.speechSynthesis.speak(utterance);
+    // A lista de vozes pode carregar de forma assíncrona
+    if (voices.length === 0) {
+      window.speechSynthesis.onvoiceschanged = () => {
+        const updatedVoices = window.speechSynthesis.getVoices();
+        const updatedGoogleVoice = updatedVoices.find(voice => voice.name === 'Google português do Brasil');
+        if (updatedGoogleVoice) {
+            utterance.voice = updatedGoogleVoice;
+        }
+        window.speechSynthesis.speak(utterance);
+      };
+    } else {
+       window.speechSynthesis.speak(utterance);
+    }
   };
   
 
@@ -515,7 +535,3 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
     </Tabs>
   );
 }
-
-    
-
-    
