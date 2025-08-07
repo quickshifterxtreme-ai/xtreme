@@ -38,6 +38,22 @@ const InstallationGuide = () => {
                </div>
             </AccordionContent>
           </AccordionItem>
+          <AccordionItem value="item-6">
+            <AccordionTrigger className="text-lg font-semibold">Conteúdo da Embalagem (Full)</AccordionTrigger>
+            <AccordionContent className="space-y-2 text-muted-foreground">
+               <div className="flex flex-col items-center">
+                <p className="mb-4">Confira o que vem na caixa da versão Xtreme Quickshifter Full:</p>
+                <Image
+                  src="https://firebasestorage.googleapis.com/v0/b/xtreme-quickshifter-ai-assist.firebasestorage.app/o/Xtreme%20Quickshifter%20Full%20.jpg?alt=media&token=cc6f42e3-9ef0-43a0-8a18-df3c4bd0f80e"
+                  alt="Conteúdo da embalagem do Xtreme Quickshifter Full"
+                  width={500}
+                  height={350}
+                  className="rounded-lg border border-border shadow-md"
+                  data-ai-hint="product parts motorcycle"
+                />
+               </div>
+            </AccordionContent>
+          </AccordionItem>
           <AccordionItem value="item-2">
             <AccordionTrigger className="text-lg font-semibold">Passos de Instalação</AccordionTrigger>
             <AccordionContent className="space-y-4 text-muted-foreground">
