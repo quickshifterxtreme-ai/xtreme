@@ -71,12 +71,10 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isListening, setIsListening] = useState(false);
-  const [isAudioPlaying, setIsAudioPlaying] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const speechTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
   const { toast } = useToast();
 
   const scrollToBottom = () => {
@@ -122,63 +120,6 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
 4.  **Se houver uma imagem,** comece sua resposta descrevendo os componentes relevantes que você identifica e, em seguida, relacione-os ao problema do usuário.
 5.  **Mantenha-se sempre no personagem Dr. X.**`;
   };
-
-  const handleTextToSpeech = async (text: string) => {
-    if (audioRef.current && !audioRef.current.paused) {
-      audioRef.current.pause();
-      audioRef.current.currentTime = 0;
-      setIsAudioPlaying(false);
-      return;
-    }
-
-    setIsAudioPlaying(true);
-    try {
-        const ttsResponse = await fetch(`/api/audio`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ text }),
-        });
-
-      if (!ttsResponse.ok) {
-        const errorText = await ttsResponse.text();
-        console.error("TTS API Error:", errorText);
-        throw new Error(`Falha ao gerar áudio. Status: ${ttsResponse.status}`);
-      }
-      
-      const ttsData = await ttsResponse.json();
-
-      if (!ttsData.audioSrc) {
-        throw new Error("Resposta de áudio inválida da API.");
-      }
-
-      if (audioRef.current) {
-        audioRef.current.src = ttsData.audioSrc;
-      } else {
-        audioRef.current = new Audio(ttsData.audioSrc);
-      }
-      
-      await audioRef.current.play();
-      audioRef.current.onended = () => setIsAudioPlaying(false);
-      audioRef.current.onerror = () => {
-         toast({
-            title: "Erro de Áudio",
-            description: `Não foi possível tocar a resposta em áudio.`,
-            variant: "destructive",
-          });
-          setIsAudioPlaying(false);
-      }
-
-    } catch (error) {
-      console.error("Erro no Text-to-Speech:", error);
-      toast({
-        title: "Erro de Áudio",
-        description: `Não foi possível gerar a resposta em áudio.`,
-        variant: "destructive",
-      });
-      setIsAudioPlaying(false);
-    }
-  };
-
 
   const handleSubmit = async (e?: FormEvent, textContent?: string) => {
     e?.preventDefault();
@@ -237,7 +178,6 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
         };
       
         setMessages((prev) => [...prev, assistantMessage]);
-        await handleTextToSpeech(solutionText);
 
     } catch (error) {
         console.error("AI error:", error);
@@ -502,3 +442,5 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
     </Tabs>
   );
 }
+
+    
