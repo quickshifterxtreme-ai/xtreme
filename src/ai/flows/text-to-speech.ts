@@ -1,3 +1,4 @@
+
 /**
  * @fileOverview A Genkit flow for converting text to speech using Google's generative AI models.
  *
@@ -60,7 +61,8 @@ const textToSpeechFlow = ai.defineFlow(
         responseModalities: ['AUDIO'],
         speechConfig: {
           voiceConfig: {
-            prebuiltVoiceConfig: {voiceName: 'Alloy'}, // Voz masculina
+            // Corrected voice to a supported male voice for pt-BR
+            prebuiltVoiceConfig: {voiceName: 'br-male'},
           },
         },
       },
