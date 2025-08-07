@@ -72,13 +72,11 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
   const [isLoading, setIsLoading] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [audioPlaying, setAudioPlaying] = useState<string | null>(null);
-  const [isAudioLoading, setIsAudioLoading] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const speechTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
   
   const { toast } = useToast();
 
@@ -90,13 +88,10 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
     scrollToBottom();
   }, [messages, isLoading]);
   
-  // Cleanup audio on component unmount
+  // Cleanup speech synthesis on component unmount
   useEffect(() => {
     return () => {
-      if (audioRef.current) {
-        audioRef.current.pause();
-        audioRef.current = null;
-      }
+      window.speechSynthesis?.cancel();
     };
   }, []);
 
@@ -136,75 +131,50 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
 5.  **Mantenha-se sempre no personagem Dr. X.**`;
   };
 
-  const handleTextToSpeech = async (messageId: string, text: string) => {
-    if (audioPlaying === messageId) {
-      if (audioRef.current) {
-        audioRef.current.pause();
-      }
-      setAudioPlaying(null);
-      return;
+  const handleTextToSpeech = (messageId: string, text: string) => {
+    if (!('speechSynthesis' in window)) {
+        toast({
+            title: "Função não suportada",
+            description: "A síntese de voz não é suportada pelo seu navegador.",
+            variant: "destructive",
+        });
+        return;
     }
-  
-    // Stop any currently playing audio
-    if (audioRef.current) {
-      audioRef.current.pause();
-    }
-  
-    setIsAudioLoading(messageId);
-    setAudioPlaying(null);
-  
-    try {
-      const ttsResponse = await fetch('/api/audio', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text }),
-      });
-  
-      if (!ttsResponse.ok) {
-        const errorText = await ttsResponse.text();
-        console.error("TTS API Error:", errorText);
-        throw new Error(`Falha ao gerar áudio. Status: ${ttsResponse.status}`);
-      }
-      
-      const ttsData = await ttsResponse.json();
-  
-      if (ttsData.audio) {
-        const audio = new Audio(ttsData.audio);
-        audioRef.current = audio;
-  
-        audio.oncanplaythrough = () => {
-          setIsAudioLoading(null);
-          setAudioPlaying(messageId);
-          audio.play();
-        };
-  
-        audio.onended = () => {
-          setAudioPlaying(null);
-        };
 
-        audio.onerror = (e) => {
-           console.error("Audio playback error:", e);
-           toast({
-              title: "Erro de Áudio",
-              description: "Não foi possível reproduzir o áudio.",
-              variant: "destructive",
-           });
-           setIsAudioLoading(null);
-           setAudioPlaying(null);
-        }
-  
-      } else {
-        throw new Error("Resposta da API de áudio está vazia.");
-      }
-    } catch (error) {
-      console.error(error);
-      toast({
-        title: "Erro de Text-to-Speech",
-        description: (error instanceof Error) ? error.message : "Ocorreu um erro desconhecido.",
-        variant: "destructive",
-      });
-      setIsAudioLoading(null);
+    // If this message is currently playing, pause it.
+    if (audioPlaying === messageId) {
+        window.speechSynthesis.cancel();
+        setAudioPlaying(null);
+        return;
     }
+
+    // If another message is playing, stop it before starting a new one.
+    if (window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+    }
+
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'pt-BR';
+
+    utterance.onstart = () => {
+        setAudioPlaying(messageId);
+    };
+
+    utterance.onend = () => {
+        setAudioPlaying(null);
+    };
+
+    utterance.onerror = (event) => {
+        console.error("Speech synthesis error:", event.error);
+        toast({
+            title: "Erro de Áudio",
+            description: "Não foi possível reproduzir a mensagem.",
+            variant: "destructive",
+        });
+        setAudioPlaying(null);
+    };
+
+    window.speechSynthesis.speak(utterance);
   };
   
 
@@ -462,14 +432,11 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
                                     size="icon"
                                     className="absolute -bottom-4 -right-2 h-8 w-8 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
                                     onClick={() => handleTextToSpeech(message.id, message.text)}
-                                    disabled={isAudioLoading !== null}
                                 >
-                                    {isAudioLoading === message.id ? (
-                                    <Loader2 className="h-4 w-4 animate-spin" />
-                                    ) : audioPlaying === message.id ? (
-                                    <Pause className="h-4 w-4" />
+                                    {audioPlaying === message.id ? (
+                                        <Pause className="h-4 w-4" />
                                     ) : (
-                                    <Volume2 className="h-4 w-4" />
+                                        <Volume2 className="h-4 w-4" />
                                     )}
                                     <span className="sr-only">Ouvir mensagem</span>
                                 </Button>
@@ -547,3 +514,5 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
     </Tabs>
   );
 }
+
+    
