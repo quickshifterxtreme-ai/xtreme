@@ -4,7 +4,8 @@
  */
 'use server';
 
-import {textToSpeech, textToSpeechInputSchema} from '@/ai/flows/text-to-speech';
+import {textToSpeech} from '@/ai/flows/text-to-speech';
+import {textToSpeechInputSchema} from '@/ai/schemas/text-to-speech';
 import {NextRequest, NextResponse} from 'next/server';
 
 export async function POST(req: NextRequest) {
