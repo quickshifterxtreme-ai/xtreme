@@ -129,31 +129,31 @@ const InstallationGuide = () => {
             <AccordionContent className="space-y-4 text-muted-foreground">
               <div>
                 <h4 className="font-semibold text-foreground mb-2">1. Preparação:</h4>
-                <p>Remova o banco, tanque e, se necessário, a caixa do filtro de ar.</p>
+                <p>Para começar, prepare a sua moto. Remova o banco do piloto e do passageiro, o tanque de combustível e, se for preciso para aceder às bobinas, a caixa do filtro de ar.</p>
               </div>
               <div>
-                <h4 className="font-semibold text-foreground mb-2">2. Conexão do Chicote:</h4>
-                <p>Desconecte os conectores das bobinas e conecte o chicote Xtreme, garantindo uma conexão firme.</p>
+                <h4 className="font-semibold text-foreground mb-2">2. Conexão do Chicote às Bobinas:</h4>
+                <p>Localize as bobinas de ignição. Desconecte os conectores originais e conecte o chicote Xtreme no lugar. Os conectores são "plug and play", garantindo um encaixe perfeito.</p>
                 <div className="mt-2 p-3 bg-destructive/10 border-l-4 border-destructive text-destructive-foreground rounded-r-md">
-                  <p className="flex items-start gap-2"><AlertCircle className="w-5 h-5 mt-0.5 shrink-0" /> <span><strong>Atenção:</strong> Em bobinas simples, identifique o fio positivo com um multímetro para não danificar a ECU.</span></p>
+                  <p className="flex items-start gap-2"><AlertCircle className="w-5 h-5 mt-0.5 shrink-0" /> <span><strong>Atenção Máxima:</strong> Em motos com bobinas simples (um fio por bobina), é <strong>obrigatório</strong> usar um multímetro para identificar qual é o fio positivo (+). Conectar o chicote no fio errado pode <strong>danificar permanentemente a ECU</strong> da sua moto.</span></p>
                 </div>
               </div>
               <div>
-                <h4 className="font-semibold text-foreground mb-2">3. Leitura de RPM (Sensor CKP):</h4>
-                <p>Conecte o fio cinza do chicote Xtreme ao fio positivo do sensor CKP usando o clipe vermelho. A conexão deve ser perfeita.</p>
+                <h4 className="font-semibold text-foreground mb-2">3. Leitura de RPM (Fio Cinza no Sensor CKP):</h4>
+                <p>O fio cinza do chicote Xtreme é o responsável por ler a rotação do motor. Ele deve ser conectado ao fio de sinal <strong>positivo (+)</strong> do Sensor de Posição do Virabrequim (CKP). Use o clipe vermelho (vampiro) fornecido para fazer a conexão. Uma conexão mal feita aqui fará com que o sistema não funcione.</p>
                 <ul className="list-disc list-inside mt-2 space-y-1">
-                  <li><strong>Honda/Kawasaki:</strong> Fio Amarelo</li>
+                  <li><strong>Honda / Kawasaki:</strong> Fio Amarelo</li>
                   <li><strong>Suzuki:</strong> Fio Azul</li>
                   <li><strong>Yamaha:</strong> Fio Cinza Escuro</li>
                 </ul>
               </div>
                <div>
                 <h4 className="font-semibold text-foreground mb-2">4. Finalização da Fiação:</h4>
-                <p>Passe o chicote até a bateria, conecte o fio preto ao polo negativo e, em seguida, conecte o módulo Xtreme.</p>
+                <p>Passe o chicote principal de forma segura pela moto, evitando áreas quentes ou móveis, até chegar perto da bateria. Conecte o terminal do fio preto ao polo <strong>negativo (-)</strong> da bateria. Só então, conecte o módulo (a central) do Xtreme Quickshifter.</p>
               </div>
                <div>
                 <h4 className="font-semibold text-foreground mb-2">5. Instalação do Sensor de Marcha:</h4>
-                <p>Remova a haste original e instale o sensor bidirecional fornecido. Não aperte cintas no eixo móvel do sensor.</p>
+                <p>Remova a haste original que liga o pedal de câmbio à caixa de velocidades. Instale o novo sensor bidirecional da Xtreme no lugar, usando as porcas e contraporcas para ajustar o comprimento e a posição do pedal. <strong>Não aperte</strong> abraçadeiras de nylon (enforca-gato) no eixo móvel do sensor, pois isso irá danificá-lo.</p>
               </div>
             </AccordionContent>
           </AccordionItem>
@@ -162,15 +162,15 @@ const InstallationGuide = () => {
             <AccordionContent className="space-y-4 text-muted-foreground">
               <div>
                   <h4 className="font-semibold text-foreground">Marcha dura ou pesada:</h4>
-                  <p>O tempo de corte está muito baixo. Aumente-o na faixa de RPM correspondente.</p>
+                  <p>O tempo de corte está muito baixo. Aumente-o na faixa de RPM correspondente através do aplicativo.</p>
               </div>
                <div>
                   <h4 className="font-semibold text-foreground">Trancos na troca:</h4>
-                  <p>O tempo de corte está muito alto. Diminua-o.</p>
+                  <p>O tempo de corte está muito alto. Diminua-o através do aplicativo.</p>
               </div>
               <div>
                   <h4 className="font-semibold text-foreground">Sistema não funciona:</h4>
-                  <p>Verifique a conexão do fio cinza com o sensor CKP. Sem leitura de RPM, o sistema não ativa.</p>
+                  <p>A causa mais comum é uma má conexão do fio cinza com o sensor CKP. Verifique se o clipe está bem fixado e a fazer contacto. Sem a leitura de RPM, o sistema não ativa o corte.</p>
               </div>
             </AccordionContent>
           </AccordionItem>
@@ -181,7 +181,7 @@ const InstallationGuide = () => {
                  <p className="flex items-start gap-2"><Info className="w-5 h-5 mt-0.5 shrink-0" /> <span>Use sempre o chicote específico para o modelo e marca da sua moto para evitar danos à ECU.</span></p>
                </div>
                 <div className="p-3 bg-accent/20 border-l-4 border-accent text-accent-foreground rounded-r-md">
-                 <p className="flex items-start gap-2"><Zap className="w-5 h-5 mt-0.5 shrink-0" /> <span>Ligar a moto com sensores desconectados pode acender a luz de injeção.</span></p>
+                 <p className="flex items-start gap-2"><Zap className="w-5 h-5 mt-0.5 shrink-0" /> <span>Ligar a moto com sensores desconectados pode acender a luz de injeção. Se isso acontecer, basta reconectar tudo e a luz deverá apagar-se após alguns ciclos de funcionamento.</span></p>
                </div>
             </AccordionContent>
           </AccordionItem>
