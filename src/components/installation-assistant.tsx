@@ -235,6 +235,7 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
         };
       
         setMessages((prev) => [...prev, assistantMessage]);
+        handleTextToSpeech(assistantMessage.id, assistantMessage.text);
 
     } catch (error) {
         console.error("AI error:", error);
@@ -514,5 +515,7 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
     </Tabs>
   );
 }
+
+    
 
     
