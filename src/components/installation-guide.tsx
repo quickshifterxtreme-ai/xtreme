@@ -96,6 +96,19 @@ const InstallationGuide = () => {
                   />
                 </div>
               </div>
+              <div>
+                <h4 className="font-semibold text-foreground mb-2 text-center">Chicote principal quickshifter Xtreme</h4>
+                <div className="flex flex-col items-center">
+                  <Image
+                    src="https://firebasestorage.googleapis.com/v0/b/xtreme-quickshifter-ai-assist.firebasestorage.app/o/Chicote%20principal%20quickshifter%20Xtreme.jpg?alt=media&token=7f5a4102-8caf-4423-99fc-7c67e52e13b8"
+                    alt="Chicote principal quickshifter Xtreme"
+                    width={400}
+                    height={300}
+                    className="rounded-lg border border-border shadow-md"
+                    data-ai-hint="main wiring harness"
+                  />
+                </div>
+              </div>
             </AccordionContent>
           </AccordionItem>
           <AccordionItem value="item-2">
