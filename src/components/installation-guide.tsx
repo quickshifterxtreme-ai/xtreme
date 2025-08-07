@@ -1,6 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { AlertCircle, Wrench, Zap, Info } from "lucide-react";
+import { AlertCircle, Wrench, Zap, Info, Package } from "lucide-react";
+import Image from "next/image";
 
 const InstallationGuide = () => {
   return (
@@ -19,6 +20,22 @@ const InstallationGuide = () => {
               <p><strong>Leitura de RPM:</strong> O Quickshifter Xtreme lê o RPM do motor em tempo real para aplicar tempos de corte precisos na ignição.</p>
               <p><strong>Versões:</strong> Standard e Full.</p>
               <p><strong>Corte de Ignição:</strong> O corte é executado no fio positivo das bobinas de ignição.</p>
+            </AccordionContent>
+          </AccordionItem>
+          <AccordionItem value="item-5">
+            <AccordionTrigger className="text-lg font-semibold">Conteúdo da Embalagem (Standard)</AccordionTrigger>
+            <AccordionContent className="space-y-2 text-muted-foreground">
+               <div className="flex flex-col items-center">
+                <p className="mb-4">Confira o que vem na caixa da versão Xtreme Quickshifter Standard:</p>
+                <Image
+                  src="https://firebasestorage.googleapis.com/v0/b/xtreme-quickshifter-ai-assist.firebasestorage.app/o/Xtreme%20Quickshifter%20Stander.jpg?alt=media&token=5ae221e5-6d19-47ee-b6bb-2d291f4596dc"
+                  alt="Conteúdo da embalagem do Xtreme Quickshifter Standard"
+                  width={500}
+                  height={350}
+                  className="rounded-lg border border-border shadow-md"
+                  data-ai-hint="product parts"
+                />
+               </div>
             </AccordionContent>
           </AccordionItem>
           <AccordionItem value="item-2">
