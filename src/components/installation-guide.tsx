@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { AlertCircle, Wrench, Zap, Info, Package,cpu } from "lucide-react";
+import { AlertCircle, Wrench, Zap, Info, Package,cpu, AlertTriangle, Power, Settings, Bike, Tool, Cable } from "lucide-react";
 import Image from "next/image";
 
 const InstallationGuide = () => {
@@ -124,37 +124,161 @@ const InstallationGuide = () => {
               </div>
             </AccordionContent>
           </AccordionItem>
-          <AccordionItem value="item-2">
-            <AccordionTrigger className="text-lg font-semibold">Passos de Instalação</AccordionTrigger>
-            <AccordionContent className="space-y-4 text-muted-foreground">
-              <div>
-                <h4 className="font-semibold text-foreground mb-2">1. Preparação:</h4>
-                <p>Para começar, prepare a sua moto. Remova o banco do piloto e do passageiro, o tanque de combustível e, se for preciso para aceder às bobinas, a caixa do filtro de ar.</p>
-              </div>
-              <div>
-                <h4 className="font-semibold text-foreground mb-2">2. Conexão do Chicote às Bobinas:</h4>
-                <p>Localize as bobinas de ignição. Desconecte os conectores originais e conecte o chicote Xtreme no lugar. Os conectores são "plug and play", garantindo um encaixe perfeito.</p>
-                <div className="mt-2 p-3 bg-destructive/10 border-l-4 border-destructive text-destructive-foreground rounded-r-md">
-                  <p className="flex items-start gap-2"><AlertCircle className="w-5 h-5 mt-0.5 shrink-0" /> <span><strong>Atenção Máxima:</strong> Em motos com bobinas simples (um fio por bobina), é <strong>obrigatório</strong> usar um multímetro para identificar qual é o fio positivo (+). Conectar o chicote no fio errado pode <strong>danificar permanentemente a ECU</strong> da sua moto.</span></p>
+          <AccordionItem value="item-8">
+            <AccordionTrigger className="text-lg font-bold text-primary">Guia de Instalação: Do Zero ao Xtreme</AccordionTrigger>
+            <AccordionContent className="space-y-8 text-muted-foreground">
+
+              {/* ETAPA 1 */}
+              <div className="space-y-4 p-4 border-l-4 border-primary rounded-r-lg bg-card/50">
+                <h3 className="font-headline text-xl font-bold text-foreground flex items-center gap-2"><span className="flex items-center justify-center w-8 h-8 rounded-full bg-primary text-primary-foreground font-mono text-lg">1</span>Preparação e Segurança</h3>
+                <p>Esta é a fase mais importante. Uma boa preparação garante uma instalação tranquila e segura.</p>
+                
+                <div className="flex items-start gap-2">
+                  <Bike className="w-6 h-6 mt-1 text-primary shrink-0"/>
+                  <div>
+                    <h4 className="font-semibold text-foreground">Estacione em Local Seguro:</h4>
+                    <p>Coloque a sua moto num local plano e estável, de preferência usando um cavalete central ou um suporte de corrida para garantir que ela não tombe.</p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-2">
+                  <Tool className="w-6 h-6 mt-1 text-primary shrink-0"/>
+                  <div>
+                    <h4 className="font-semibold text-foreground">Reúna as Ferramentas:</h4>
+                    <p>Tenha em mãos as ferramentas básicas: chaves Allen, chaves de boca ou soquetes, alicates e um multímetro (essencial para alguns modelos).</p>
+                  </div>
+                </div>
+                
+                <div className="p-3 bg-destructive/10 border-l-4 border-destructive text-destructive-foreground rounded-r-md">
+                  <p className="flex items-start gap-2"><AlertTriangle className="w-6 h-6 mt-0.5 shrink-0" /> <span><strong>Segurança Primeiro: Desligue a Bateria!</strong> Antes de tocar em qualquer fio, desconecte o terminal <strong>negativo (-)</strong> da bateria da sua moto. Isto previne curtos-circuitos que podem danificar componentes eletrónicos caros.</span></p>
+                </div>
+
+                <div>
+                  <h4 className="font-semibold text-foreground">Acesso aos Componentes:</h4>
+                  <p>Para aceder aos locais de instalação, você precisará de remover algumas peças. Com calma, remova:</p>
+                  <ul className="list-disc list-inside mt-2 space-y-1">
+                    <li>Banco do piloto e do passageiro.</li>
+                    <li>Tanque de combustível (consulte o manual da sua moto para o procedimento correto).</li>
+                    <li>Caixa do filtro de ar (se necessário para alcançar as bobinas de ignição).</li>
+                  </ul>
+                  <p className="mt-2 text-sm"><strong>Dica:</strong> Guarde os parafusos e peças pequenas em recipientes etiquetados para não se perder na hora de montar.</p>
                 </div>
               </div>
-              <div>
-                <h4 className="font-semibold text-foreground mb-2">3. Leitura de RPM (Fio Cinza no Sensor CKP):</h4>
-                <p>O fio cinza do chicote Xtreme é o responsável por ler a rotação do motor. Ele deve ser conectado ao fio de sinal <strong>positivo (+)</strong> do Sensor de Posição do Virabrequim (CKP). Use o clipe vermelho (vampiro) fornecido para fazer a conexão. Uma conexão mal feita aqui fará com que o sistema não funcione.</p>
-                <ul className="list-disc list-inside mt-2 space-y-1">
-                  <li><strong>Honda / Kawasaki:</strong> Fio Amarelo</li>
-                  <li><strong>Suzuki:</strong> Fio Azul</li>
-                  <li><strong>Yamaha:</strong> Fio Cinza Escuro</li>
-                </ul>
+
+              {/* ETAPA 2 */}
+              <div className="space-y-4 p-4 border-l-4 border-primary rounded-r-lg bg-card/50">
+                <h3 className="font-headline text-xl font-bold text-foreground flex items-center gap-2"><span className="flex items-center justify-center w-8 h-8 rounded-full bg-primary text-primary-foreground font-mono text-lg">2</span>Instalando o Cérebro: A Central Xtreme</h3>
+                 <p>A central é o cérebro do sistema. Ela processa a informação e comanda o corte de ignição.</p>
+                <div className="flex flex-col items-center gap-4 md:flex-row">
+                    <div className="flex-1">
+                        <h4 className="font-semibold text-foreground">Escolha do Local:</h4>
+                        <p>Encontre um local seguro para fixar a central. O ideal é debaixo do banco do passageiro, longe de calor excessivo e da água. Use a fita de velcro dupla-face fornecida para a fixar.</p>
+                        <h4 className="font-semibold text-foreground mt-4">O que é a Central?</h4>
+                        <p>É um pequeno computador que lê a rotação do motor e o sinal do sensor de marcha. Com base nisso, ele corta a energia das velas por uma fração de segundo, aliviando a carga na caixa de velocidades e permitindo que a próxima marcha engate suavemente.</p>
+                    </div>
+                    <Image
+                      src="https://firebasestorage.googleapis.com/v0/b/xtreme-quickshifter-ai-assist.firebasestorage.app/o/Central%20quickshifter%20Xtreme.jpg?alt=media&token=286cfcd2-f50a-4699-a8dd-bab70a07ce93"
+                      alt="Central quickshifter Xtreme"
+                      width={200}
+                      height={150}
+                      className="rounded-lg border border-border shadow-md"
+                      data-ai-hint="electronic module"
+                    />
+                </div>
               </div>
-               <div>
-                <h4 className="font-semibold text-foreground mb-2">4. Finalização da Fiação:</h4>
-                <p>Passe o chicote principal de forma segura pela moto, evitando áreas quentes ou móveis, até chegar perto da bateria. Conecte o terminal do fio preto ao polo <strong>negativo (-)</strong> da bateria. Só então, conecte o módulo (a central) do Xtreme Quickshifter.</p>
+
+              {/* ETAPA 3 */}
+              <div className="space-y-4 p-4 border-l-4 border-primary rounded-r-lg bg-card/50">
+                <h3 className="font-headline text-xl font-bold text-foreground flex items-center gap-2"><span className="flex items-center justify-center w-8 h-8 rounded-full bg-primary text-primary-foreground font-mono text-lg">3</span>Conectando o Sistema Nervoso: O Chicote</h3>
+                <p>O chicote é como o sistema nervoso, ligando o cérebro (central) aos músculos (bobinas) e aos sentidos (sensores).</p>
+                
+                <div className="flex flex-col items-center gap-4">
+                  <Image
+                    src="https://firebasestorage.googleapis.com/v0/b/xtreme-quickshifter-ai-assist.firebasestorage.app/o/Chicote%20principal%20quickshifter%20Xtreme.jpg?alt=media&token=7f5a4102-8caf-4423-99fc-7c67e52e13b8"
+                    alt="Chicote principal quickshifter Xtreme"
+                    width={300}
+                    height={200}
+                    className="rounded-lg border border-border shadow-md"
+                    data-ai-hint="main wiring harness"
+                  />
+                  <p className="text-sm text-center">Este é o seu chicote principal. Ele tem vários conectores que vamos ligar agora.</p>
+                </div>
+
+                <div>
+                  <h4 className="font-semibold text-foreground flex items-center gap-2"><Cable className="w-5 h-5 text-primary"/>Conexão com as Bobinas de Ignição</h4>
+                  <p>As bobinas transformam a baixa voltagem da bateria em alta voltagem para criar a faísca nas velas. É aqui que o "corte" acontece.</p>
+                  <p className="mt-2">Localize as bobinas da sua moto (geralmente em cima do motor). Desconecte os conectores originais e insira os conectores do chicote Xtreme. Eles são "plug-and-play", ou seja, só encaixam da maneira certa. Use o chicote correspondente à sua moto (ex: Chicote Full para 4 cilindros).</p>
+                   <div className="mt-2 p-3 bg-destructive/10 border-l-4 border-destructive text-destructive-foreground rounded-r-md">
+                     <p className="flex items-start gap-2"><AlertTriangle className="w-6 h-6 mt-0.5 shrink-0" /> <span><strong>ATENÇÃO MÁXIMA - RISCO DE DANO PERMANENTE:</strong> Em motos com bobinas simples (um fio por bobina), é <strong>obrigatório</strong> usar um multímetro para identificar qual é o fio positivo (+). Conectar no fio errado pode <strong>queimar a ECU (o computador central da moto)</strong>. Se não souber fazer isto, peça ajuda a um profissional.</span></p>
+                  </div>
+                </div>
+
+                <div>
+                  <h4 className="font-semibold text-foreground flex items-center gap-2"><Power className="w-5 h-5 text-primary"/>Conexão de Alimentação</h4>
+                  <p>O chicote precisa de energia para funcionar. Passe o fio preto com o terminal em anel até à bateria e conecte-o ao polo <strong>negativo (-)</strong>. O fio vermelho deve ser ligado a uma fonte de 12V que só é ativada quando a chave da moto está ligada (pós-chave). Um bom local é o fio de alimentação da luz de presença traseira.</p>
+                </div>
               </div>
-               <div>
-                <h4 className="font-semibold text-foreground mb-2">5. Instalação do Sensor de Marcha:</h4>
-                <p>Remova a haste original que liga o pedal de câmbio à caixa de velocidades. Instale o novo sensor bidirecional da Xtreme no lugar, usando as porcas e contraporcas para ajustar o comprimento e a posição do pedal. <strong>Não aperte</strong> abraçadeiras de nylon (enforca-gato) no eixo móvel do sensor, pois isso irá danificá-lo.</p>
+
+               {/* ETAPA 4 */}
+              <div className="space-y-4 p-4 border-l-4 border-primary rounded-r-lg bg-card/50">
+                <h3 className="font-headline text-xl font-bold text-foreground flex items-center gap-2"><span className="flex items-center justify-center w-8 h-8 rounded-full bg-primary text-primary-foreground font-mono text-lg">4</span>Leitura de RPM: O Pulso do Motor</h3>
+                <p>Para o quickshifter saber a hora certa de cortar, ele precisa de saber a que velocidade o motor está a girar (RPM). Esta informação vem do Sensor de Posição do Virabrequim (CKP).</p>
+
+                <p>Localize o sensor CKP na sua moto (consulte o manual se necessário). Você precisa de conectar o <strong>fio cinza</strong> do chicote Xtreme ao fio de sinal <strong>positivo (+)</strong> deste sensor.</p>
+
+                <div className="p-3 bg-accent/20 border-l-4 border-accent text-accent-foreground rounded-r-md">
+                  <p className="flex items-start gap-2"><Info className="w-5 h-5 mt-0.5 shrink-0" /> <span><strong>Guia de Cores do Fio do Sensor CKP:</strong> Para facilitar, aqui estão as cores mais comuns. Confirme sempre que possível.</span></p>
+                   <ul className="list-disc list-inside mt-2 space-y-1 font-semibold">
+                    <li><strong>Honda / Kawasaki:</strong> Fio Amarelo</li>
+                    <li><strong>Suzuki:</strong> Fio Azul</li>
+                    <li><strong>Yamaha:</strong> Fio Cinza Escuro</li>
+                  </ul>
+                </div>
+                <p>Use o conector "vampiro" vermelho fornecido para fazer esta ligação sem precisar de cortar o fio original. Uma conexão mal feita aqui é a principal causa de o sistema não funcionar.</p>
               </div>
+
+               {/* ETAPA 5 */}
+              <div className="space-y-4 p-4 border-l-4 border-primary rounded-r-lg bg-card/50">
+                <h3 className="font-headline text-xl font-bold text-foreground flex items-center gap-2"><span className="flex items-center justify-center w-8 h-8 rounded-full bg-primary text-primary-foreground font-mono text-lg">5</span>O Toque Final: O Sensor de Marcha</h3>
+                <p>Este sensor informa a central de que você está a acionar o pedal de câmbio. É a peça que sente a sua intenção de trocar de marcha.</p>
+                <div className="flex flex-col items-center gap-4 md:flex-row">
+                     <Image
+                      src="https://firebasestorage.googleapis.com/v0/b/xtreme-quickshifter-ai-assist.firebasestorage.app/o/Sensor%20quickshifter%20Xtreme.jpg?alt=media&token=151917e5-aea2-4bf6-b843-cb76a9164bde"
+                      alt="Sensor quickshifter Xtreme"
+                      width={200}
+                      height={150}
+                      className="rounded-lg border border-border shadow-md"
+                      data-ai-hint="shift sensor"
+                    />
+                    <div className="flex-1">
+                        <p>Remova a haste de metal original que liga o seu pedal de câmbio à caixa de velocidades. Instale o <strong>Sensor Xtreme</strong> no seu lugar. Ele é bidirecional, o que significa que funciona tanto para subir quanto para descer marchas.</p>
+                        <p className="mt-2">Use as porcas e contraporcas fornecidas para ajustar o comprimento, de modo que o pedal de câmbio fique numa altura confortável para você.</p>
+                        <p className="mt-2">Passe o fio do sensor de forma segura até à central e conecte-o.</p>
+                    </div>
+                </div>
+                 <div className="mt-4 p-3 bg-destructive/10 border-l-4 border-destructive text-destructive-foreground rounded-r-md">
+                     <p className="flex items-start gap-2"><AlertTriangle className="w-6 h-6 mt-0.5 shrink-0" /> <span><strong>Cuidado:</strong> Não aperte abraçadeiras de nylon ("enforca-gato") no eixo móvel (a parte que se move) do sensor. Isso irá danificá-lo e impedir o seu funcionamento.</span></p>
+                  </div>
+              </div>
+
+               {/* ETAPA 6 */}
+              <div className="space-y-4 p-4 border-l-4 border-primary rounded-r-lg bg-card/50">
+                <h3 className="font-headline text-xl font-bold text-foreground flex items-center gap-2"><span className="flex items-center justify-center w-8 h-8 rounded-full bg-primary text-primary-foreground font-mono text-lg">6</span>Verificação e Configuração</h3>
+                <p>Chegou a hora da verdade!</p>
+
+                <ol className="list-decimal list-inside space-y-2">
+                  <li><strong>Organize os Fios:</strong> Antes de fechar tudo, organize os fios e prenda-os com abraçadeiras de nylon, longe de partes quentes (como o motor e o escape) ou móveis (como a corrente).</li>
+                  <li><strong>Reconecte a Bateria:</strong> Conecte novamente o terminal negativo (-) da bateria.</li>
+                  <li><strong>Ligue a Moto:</strong> Ligue a ignição e depois o motor. Verifique se não há luzes de erro no painel.</li>
+                   <li><strong>Conecte-se via Bluetooth:</strong> Abra o aplicativo Xtreme no seu smartphone e conecte-se à central.</li>
+                  <li><strong>Configure os Tempos de Corte:</strong> Comece com os tempos de corte padrão. Dê uma volta com a moto e ajuste conforme necessário (veja a secção de Solução de Problemas).</li>
+                  <li><strong>Remonte a Moto:</strong> Se tudo estiver a funcionar, pode reinstalar a caixa de ar, o tanque e os bancos.</li>
+                </ol>
+
+                <p className="font-bold text-center text-foreground text-lg mt-6">Parabéns, você instalou o seu Xtreme Quickshifter!</p>
+
+              </div>
+
             </AccordionContent>
           </AccordionItem>
           <AccordionItem value="item-3">
