@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { AlertCircle, Wrench, Zap, Info, Package } from "lucide-react";
+import { AlertCircle, Wrench, Zap, Info, Package,cpu } from "lucide-react";
 import Image from "next/image";
 
 const InstallationGuide = () => {
@@ -52,6 +52,24 @@ const InstallationGuide = () => {
                   data-ai-hint="product parts motorcycle"
                 />
                </div>
+            </AccordionContent>
+          </AccordionItem>
+          <AccordionItem value="item-7">
+            <AccordionTrigger className="text-lg font-semibold"><cpu className="mr-2"/>Componentes Detalhados</AccordionTrigger>
+            <AccordionContent className="space-y-6 text-muted-foreground">
+              <div>
+                <h4 className="font-semibold text-foreground mb-2 text-center">Central quickshifter Xtreme</h4>
+                <div className="flex flex-col items-center">
+                  <Image
+                    src="https://firebasestorage.googleapis.com/v0/b/xtreme-quickshifter-ai-assist.firebasestorage.app/o/Central%20quickshifter%20Xtreme.jpg?alt=media&token=286cfcd2-f50a-4699-a8dd-bab70a07ce93"
+                    alt="Central quickshifter Xtreme"
+                    width={400}
+                    height={300}
+                    className="rounded-lg border border-border shadow-md"
+                    data-ai-hint="electronic module"
+                  />
+                </div>
+              </div>
             </AccordionContent>
           </AccordionItem>
           <AccordionItem value="item-2">
