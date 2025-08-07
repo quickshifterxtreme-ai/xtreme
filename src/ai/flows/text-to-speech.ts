@@ -61,8 +61,8 @@ const textToSpeechFlow = ai.defineFlow(
         responseModalities: ['AUDIO'],
         speechConfig: {
           voiceConfig: {
-            // Corrected voice to a supported male voice for pt-BR
-            prebuiltVoiceConfig: {voiceName: 'br-male'},
+            // Corrected voice to a supported male voice.
+            prebuiltVoiceConfig: {voiceName: 'Algenib'},
           },
         },
       },
