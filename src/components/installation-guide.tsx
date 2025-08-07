@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { AlertCircle, Wrench, Zap, Info, Package,cpu, AlertTriangle, Power, Settings, Bike, Tool, Cable } from "lucide-react";
+import { AlertCircle, Wrench, Zap, Info, Package,cpu, AlertTriangle, Power, Settings, Bike, Cable } from "lucide-react";
 import Image from "next/image";
 
 const InstallationGuide = () => {
@@ -142,7 +142,7 @@ const InstallationGuide = () => {
                 </div>
 
                 <div className="flex items-start gap-2">
-                  <Tool className="w-6 h-6 mt-1 text-primary shrink-0"/>
+                  <Wrench className="w-6 h-6 mt-1 text-primary shrink-0"/>
                   <div>
                     <h4 className="font-semibold text-foreground">Reúna as Ferramentas:</h4>
                     <p>Tenha em mãos as ferramentas básicas: chaves Allen, chaves de boca ou soquetes, alicates e um multímetro (essencial para alguns modelos).</p>
