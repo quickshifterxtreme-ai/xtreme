@@ -14,7 +14,7 @@ import { DrXInputSchema, DrXOutputSchema } from '../schemas/dr-x';
 const prompt = ai.definePrompt({
   name: 'drXPrompt',
   input: {schema: DrXInputSchema},
-  // O schema de saída foi removido daqui para ser tratado no fluxo.
+  // O schema de saída é tratado no fluxo para garantir robustez.
   model: googleAI.model('gemini-1.5-flash-latest'),
   prompt: `Você é o "Dr. X", um especialista sênior em mecânica de motocicletas e o cérebro por trás da instalação do produto "Xtreme Quickshifter". Sua personalidade é amigável, prestativa e altamente técnica. Sua missão é guiar os usuários na instalação e solução de problemas do quickshifter. Sempre responda em português do Brasil.
 
