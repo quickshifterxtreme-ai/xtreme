@@ -2,6 +2,7 @@
 "use client";
 
 import InstallationAssistant from "@/components/installation-assistant";
+import IntroVideo from "@/components/intro-video";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import Image from "next/image";
@@ -9,6 +10,7 @@ import { useState } from "react";
 
 export default function Home() {
   const [credits, setCredits] = useState(0);
+  const [showIntro, setShowIntro] = useState(true);
   const { toast } = useToast();
 
   const handleCreditConsumption = () => {
@@ -22,6 +24,10 @@ export default function Home() {
       description: "Você recebeu 10 créditos para usar no chat.",
     });
   };
+
+  if (showIntro) {
+    return <IntroVideo onFinished={() => setShowIntro(false)} />;
+  }
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
