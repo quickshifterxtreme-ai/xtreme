@@ -73,12 +73,12 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
     if (audioRef.current) {
         audioRef.current.pause();
         audioRef.current.onended = null; 
-        audioRef.current = null;
     }
     
     // If the clicked audio is the one that was playing, effectively stop it.
     if (audioPlaying === messageId) {
         setAudioPlaying(null);
+        audioRef.current = null;
         return;
     }
   
@@ -139,6 +139,7 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
     }
   };
 
+  const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
   const handleSubmit = async (e?: FormEvent, textContent?: string) => {
     e?.preventDefault();
@@ -174,16 +175,29 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
           photoDataUri: userMessage.image,
         });
 
-        const assistantMessage: Message = {
-            id: (Date.now() + 1).toString(),
-            role: "assistant",
-            text: responseText,
-        };
-      
-        setMessages((prev) => [...prev, assistantMessage]);
+        const chunks = responseText.split('\n\n').filter(chunk => chunk.trim() !== '');
+        
+        const firstMessageId = (Date.now() + 1).toString();
+        
+        for (let i = 0; i < chunks.length; i++) {
+            const chunk = chunks[i];
+            const messageId = i === 0 ? firstMessageId : (Date.now() + i + 1).toString();
+            
+            const assistantMessage: Message = {
+                id: messageId,
+                role: "assistant",
+                text: chunk,
+            };
+            setMessages((prev) => [...prev, assistantMessage]);
+
+            if (i < chunks.length - 1) {
+              await sleep(1000); // Wait 1 second before showing the next chunk
+            }
+        }
         
         if (responseText) {
-          handleTextToSpeech(assistantMessage.id, responseText);
+          // Generate audio for the full response text, but associate it with the first message
+          handleTextToSpeech(firstMessageId, responseText);
         }
 
     } catch (error) {
