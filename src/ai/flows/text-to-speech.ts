@@ -14,6 +14,7 @@ import {
   textToSpeechOutputSchema,
 } from '@/ai/schemas/text-to-speech';
 import wav from 'wav';
+import {z} from 'zod';
 
 /**
  * Converts PCM audio data to WAV format and returns it as a Base64 string.
@@ -90,7 +91,7 @@ const textToSpeechFlow = ai.defineFlow(
  * @returns The generated audio as a data URI.
  */
 export async function textToSpeech(
-  input: TextToSpeechInput
-): Promise<TextToSpeechOutput> {
+  input: z.infer<typeof textToSpeechInputSchema>
+): Promise<z.infer<typeof textToSpeechOutputSchema>> {
   return textToSpeechFlow(input);
 }
