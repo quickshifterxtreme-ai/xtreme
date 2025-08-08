@@ -157,7 +157,7 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
     setIsLoading(true);
 
     try {
-        const response = await drXFlow({
+        const responseText = await drXFlow({
           question: currentInput,
           photoDataUri: userMessage.image,
         });
@@ -165,13 +165,13 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
         const assistantMessage: Message = {
             id: (Date.now() + 1).toString(),
             role: "assistant",
-            text: response.text,
+            text: responseText,
         };
       
         setMessages((prev) => [...prev, assistantMessage]);
         
-        if (response.text) {
-          handleTextToSpeech(assistantMessage.id, response.text);
+        if (responseText) {
+          handleTextToSpeech(assistantMessage.id, responseText);
         }
 
     } catch (error) {

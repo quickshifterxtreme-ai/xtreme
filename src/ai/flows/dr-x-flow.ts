@@ -1,14 +1,14 @@
 /**
  * @fileOverview A Genkit flow for the Dr. X installation assistant.
  *
- * - drXFlow - A function that handles the conversation with the Dr. X persona and returns text and audio.
+ * - drXFlow - A function that handles the conversation with the Dr. X persona and returns text.
  */
 'use server';
 
 import {ai} from '@/ai/genkit';
 import {googleAI} from '@genkit-ai/googleai';
-import { DrXInput, DrXInputSchema, DrXOutput, DrXOutputSchema } from '../schemas/dr-x';
-
+import {z} from 'zod';
+import { DrXInputSchema, DrXOutputSchema } from '../schemas/dr-x';
 
 const prompt = ai.definePrompt({
   name: 'drXPrompt',
@@ -53,16 +53,12 @@ const drXFlowInternal = ai.defineFlow(
   },
   async (input) => {
     const llmResponse = await prompt(input);
-    const responseText = llmResponse.text;
-    
-    return {
-      text: responseText,
-    };
+    return llmResponse.output!;
   }
 );
 
 export async function drXFlow(
-  input: DrXInput
-): Promise<DrXOutput> {
+  input: z.infer<typeof DrXInputSchema>
+): Promise<z.infer<typeof DrXOutputSchema>> {
   return drXFlowInternal(input);
 }

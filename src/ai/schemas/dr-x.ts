@@ -16,13 +16,5 @@ export const DrXInputSchema = z.object({
 export type DrXInput = z.infer<typeof DrXInputSchema>;
 
 
-export const DrXOutputSchema = z.object({
-  text: z.string().describe('The text response from Dr. X.'),
-  audio: z
-    .string()
-    .optional()
-    .describe(
-      "The generated audio as a data URI. Expected format: 'data:audio/wav;base64,<encoded_data>'."
-    ),
-});
+export const DrXOutputSchema = z.string().describe('The text response from Dr. X.');
 export type DrXOutput = z.infer<typeof DrXOutputSchema>;
