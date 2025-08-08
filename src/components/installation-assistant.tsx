@@ -10,7 +10,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
-import { Bot, Image as ImageIcon, Loader2, MessageSquare, Mic, Send, User, X as XIcon, AlertTriangle, Wrench, Volume2, Pause } from "lucide-react";
+import { Bot, Image as ImageIcon, Loader2, MessageSquare, Mic, Send, User, X as XIcon, AlertTriangle, Wrench, Volume2, Pause, ArrowUp } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import InstallationGuide from "./installation-guide";
@@ -442,10 +442,9 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
                         </div>
                         )}
                         {hasNoCredits ? (
-                        <div className="text-center text-sm text-muted-foreground p-4 bg-muted rounded-md flex flex-col items-center gap-4">
-                            <AlertTriangle className="w-8 h-8 text-destructive" />
-                            <p>Você não tem mais créditos disponíveis.</p>
-                            <Button onClick={onBuyCredits}>Comprar Mais Créditos</Button>
+                        <div className="text-center text-sm text-muted-foreground p-4 bg-muted rounded-md flex flex-col items-center gap-2">
+                            <ArrowUp className="w-5 h-5 mb-1" />
+                            <p>Para começar a conversar com nosso assistente, você precisa de créditos. Clique no botão acima para comprar.</p>
                         </div>
                         ) : (
                         <form onSubmit={handleSubmit} className="flex items-center gap-2">
