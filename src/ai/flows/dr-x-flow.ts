@@ -53,7 +53,13 @@ const drXFlowInternal = ai.defineFlow(
   },
   async (input) => {
     const llmResponse = await prompt(input);
-    return llmResponse.output!;
+    const responseText = llmResponse.output;
+
+    if (responseText === null) {
+      return "Desculpe, não consegui gerar uma resposta. Por favor, tente novamente.";
+    }
+
+    return responseText;
   }
 );
 
