@@ -3,7 +3,7 @@
 
 import { Play } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 interface IntroVideoProps {
   onFinished: () => void;
@@ -11,19 +11,30 @@ interface IntroVideoProps {
 
 export default function IntroVideo({ onFinished }: IntroVideoProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [isPlaying, setIsPlaying] = useState(false);
+  const [showPlayButton, setShowPlayButton] = useState(false);
   const [fadeOut, setFadeOut] = useState(false);
 
-  const handlePlay = async () => {
-    if (videoRef.current) {
-      try {
-        await videoRef.current.play();
-        setIsPlaying(true);
-      } catch (error) {
-        console.error("Erro ao reproduzir o vídeo:", error);
-        // Se a reprodução automática com som falhar, passamos para o próximo passo.
-        handleVideoEnd();
+  useEffect(() => {
+    const playVideo = async () => {
+      if (videoRef.current) {
+        try {
+          // Remove o atributo muted para tentar tocar com som
+          videoRef.current.muted = false;
+          await videoRef.current.play();
+        } catch (error) {
+          console.error("Erro ao tentar reproduzir o vídeo automaticamente:", error);
+          // Se o autoplay com som falhar, mostramos o botão de play
+          setShowPlayButton(true);
+        }
       }
+    };
+    playVideo();
+  }, []);
+
+  const handleManualPlay = () => {
+    if (videoRef.current) {
+      videoRef.current.play();
+      setShowPlayButton(false);
     }
   };
 
@@ -46,10 +57,11 @@ export default function IntroVideo({ onFinished }: IntroVideoProps) {
         playsInline
         onEnded={handleVideoEnd}
         className="w-full h-full object-contain"
+        // O som é controlado via script para tentar o autoplay
       />
-      {!isPlaying && (
+      {showPlayButton && (
         <button
-          onClick={handlePlay}
+          onClick={handleManualPlay}
           className="absolute z-10 flex items-center justify-center w-24 h-24 bg-white/20 rounded-full backdrop-blur-sm transition-transform hover:scale-110 focus:outline-none focus:ring-4 focus:ring-white/50"
           aria-label="Reproduzir vídeo de introdução"
         >
