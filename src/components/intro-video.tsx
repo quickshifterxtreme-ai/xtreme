@@ -27,10 +27,9 @@ export default function IntroVideo({ onFinished }: IntroVideoProps) {
       <video
         src="https://firebasestorage.googleapis.com/v0/b/xtreme-quickshifter-ai-assist.firebasestorage.app/o/Cria%C3%A7%C3%A3o_de_V%C3%ADdeo_de_Logo_com_Motos.mp4?alt=media&token=d99b7655-f840-44e0-909f-c905c26720bc"
         autoPlay
-        muted
         playsInline
         onEnded={handleVideoEnd}
-        className="w-full h-full object-cover"
+        className="w-full h-full object-contain"
       />
     </div>
   );
