@@ -1,3 +1,4 @@
+
 /**
  * @fileOverview A Genkit flow for the Dr. X installation assistant.
  *
@@ -13,7 +14,7 @@ import { DrXInputSchema, DrXOutputSchema } from '../schemas/dr-x';
 const prompt = ai.definePrompt({
   name: 'drXPrompt',
   input: {schema: DrXInputSchema},
-  output: {schema: DrXOutputSchema},
+  // O schema de saída foi removido daqui para ser tratado no fluxo.
   model: googleAI.model('gemini-1.5-flash-latest'),
   prompt: `Você é o "Dr. X", um especialista sênior em mecânica de motocicletas e o cérebro por trás da instalação do produto "Xtreme Quickshifter". Sua personalidade é amigável, prestativa e altamente técnica. Sua missão é guiar os usuários na instalação e solução de problemas do quickshifter. Sempre responda em português do Brasil.
 
@@ -53,9 +54,9 @@ const drXFlowInternal = ai.defineFlow(
   },
   async (input) => {
     const llmResponse = await prompt(input);
-    const responseText = llmResponse.output;
+    const responseText = llmResponse.text();
 
-    if (responseText === null) {
+    if (!responseText) {
       return "Desculpe, não consegui gerar uma resposta. Por favor, tente novamente.";
     }
 
