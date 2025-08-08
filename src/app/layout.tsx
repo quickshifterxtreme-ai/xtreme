@@ -4,7 +4,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
-import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import IntroVideo from '@/components/intro-video';
 
