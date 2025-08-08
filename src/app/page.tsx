@@ -16,7 +16,7 @@ const stripePromise = loadStripe(
 );
 
 export default function Home() {
-  const [credits, setCredits] = useState(0);
+  const [credits, setCredits] = useState(10);
   const { toast } = useToast();
   const router = useRouter();
 
@@ -32,9 +32,13 @@ export default function Home() {
         headers: {
           'Content-Type': 'application/json',
         },
-        // Replace with your actual price ID from Stripe
-        body: JSON.stringify({ priceId: 'price_1PObnmRpK3K5g9h7nL37Q8eD' }),
+        body: JSON.stringify({ priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_ID }),
       });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.details || 'Ocorreu um erro ao tentar comprar créditos.');
+      }
 
       const { sessionId } = await response.json();
 
@@ -53,7 +57,7 @@ export default function Home() {
       console.error("Error buying credits:", error);
       toast({
         title: "Erro",
-        description: "Ocorreu um erro ao tentar comprar créditos.",
+        description: error.message,
         variant: "destructive",
       });
     }
