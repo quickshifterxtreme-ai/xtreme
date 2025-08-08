@@ -4,7 +4,7 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import IntroVideo from '@/components/intro-video';
 
 export default function RootLayout({
@@ -15,15 +15,8 @@ export default function RootLayout({
   const [showIntro, setShowIntro] = useState(true);
 
   const handleIntroFinish = () => {
-    sessionStorage.setItem('introPlayed', 'true');
     setShowIntro(false);
   };
-
-  useEffect(() => {
-    if (sessionStorage.getItem('introPlayed')) {
-      setShowIntro(false);
-    }
-  }, []);
 
   if (showIntro) {
     return (
