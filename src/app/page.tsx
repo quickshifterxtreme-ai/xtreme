@@ -7,7 +7,13 @@ import { useToast } from "@/hooks/use-toast";
 import Image from "next/image";
 import { useState } from "react";
 import { useRouter } from 'next/navigation';
+import { loadStripe } from '@stripe/stripe-js';
 
+// Make sure to call `loadStripe` outside of a component’s render to avoid
+// recreating the `Stripe` object on every render.
+const stripePromise = loadStripe(
+  process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!
+);
 
 export default function Home() {
   const [credits, setCredits] = useState(0);
@@ -19,12 +25,38 @@ export default function Home() {
     setCredits((prevCredits) => (prevCredits > 0 ? prevCredits - 1 : 0));
   };
 
-  const handleBuyCredits = () => {
-    setCredits((prevCredits) => prevCredits + 10);
-    toast({
-      title: "Créditos Adicionados!",
-      description: "Você recebeu 10 créditos para usar no chat.",
-    });
+  const handleBuyCredits = async () => {
+    try {
+      const response = await fetch('/api/checkout', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        // Replace with your actual price ID from Stripe
+        body: JSON.stringify({ priceId: 'price_1PObnmRpK3K5g9h7nL37Q8eD' }),
+      });
+
+      const { sessionId } = await response.json();
+
+      const stripe = await stripePromise;
+
+      if (stripe) {
+        await stripe.redirectToCheckout({ sessionId });
+      } else {
+        toast({
+          title: "Erro",
+          description: "Não foi possível conectar ao Stripe.",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error("Error buying credits:", error);
+      toast({
+        title: "Erro",
+        description: "Ocorreu um erro ao tentar comprar créditos.",
+        variant: "destructive",
+      });
+    }
   };
 
   return (
