@@ -1,24 +1,16 @@
 /**
  * @fileOverview A Genkit flow for the Dr. X installation assistant.
  *
- * - drXFlow - A function that handles the conversation with the Dr. X persona.
- * - DrXInputSchema - The input type for the drXFlow function.
+ * - drXFlow - A function that handles the conversation with the Dr. X persona and returns text and audio.
  */
 'use server';
 
 import {ai} from '@/ai/genkit';
 import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'zod';
+import {textToSpeech} from './text-to-speech';
+import { DrXInput, DrXInputSchema, DrXOutput, DrXOutputSchema } from '../schemas/dr-x';
 
-const DrXInputSchema = z.object({
-  question: z.string().describe('The user question for Dr. X.'),
-  photoDataUri: z
-    .string()
-    .optional()
-    .describe(
-      "An optional photo of a plant, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
-    ),
-});
 
 const prompt = ai.definePrompt({
   name: 'drXPrompt',
@@ -58,16 +50,23 @@ const drXFlowInternal = ai.defineFlow(
   {
     name: 'drXFlow',
     inputSchema: DrXInputSchema,
-    outputSchema: z.string(),
+    outputSchema: DrXOutputSchema,
   },
   async (input) => {
     const llmResponse = await prompt(input);
-    return llmResponse.text;
+    const responseText = llmResponse.text;
+
+    const { audio } = await textToSpeech({ text: responseText });
+    
+    return {
+      text: responseText,
+      audio: audio,
+    };
   }
 );
 
 export async function drXFlow(
-  input: z.infer<typeof DrXInputSchema>
-): Promise<string> {
+  input: DrXInput
+): Promise<DrXOutput> {
   return drXFlowInternal(input);
 }

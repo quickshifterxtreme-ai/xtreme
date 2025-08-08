@@ -20,6 +20,7 @@ interface Message {
   role: "user" | "assistant";
   text: string;
   image?: string;
+  audio?: string;
 }
 
 const initialMessage: Message = {
@@ -67,42 +68,27 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
     scrollToBottom();
   }, [messages, isLoading]);
   
-  const handleTextToSpeech = async (messageId: string, text: string) => {
+  const playAudio = async (messageId: string, audioDataUri: string) => {
     if (audioPlaying === messageId) {
       audioRef.current?.pause();
       setAudioPlaying(null);
       return;
     }
-  
-    setAudioPlaying(messageId);
-  
-    try {
-      const ttsResponse = await fetch('/api/audio', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text }),
-      });
-  
-      if (!ttsResponse.ok) {
-        const errorText = await ttsResponse.text();
-        console.error("TTS API Error:", errorText);
-        throw new Error(`Falha ao gerar áudio. Status: ${ttsResponse.status}`);
-      }
-      
-      const ttsData = await ttsResponse.json();
-  
-      if (audioRef.current) {
-        audioRef.current.src = ttsData.audio;
-        await audioRef.current.play();
-      }
-    } catch (error) {
-      console.error("handleTextToSpeech error:", error);
-      toast({
-        title: "Erro de Áudio",
-        description: `Não foi possível reproduzir a mensagem. ${error instanceof Error ? error.message : ''}`,
-        variant: "destructive",
-      });
-      setAudioPlaying(null);
+
+    if (audioRef.current) {
+        setAudioPlaying(messageId);
+        audioRef.current.src = audioDataUri;
+        try {
+            await audioRef.current.play();
+        } catch (error) {
+            console.error("Audio playback error:", error);
+            toast({
+                title: "Erro de Áudio",
+                description: `Não foi possível reproduzir a mensagem. ${error instanceof Error ? error.message : ''}`,
+                variant: "destructive",
+            });
+            setAudioPlaying(null);
+        }
     }
   };
 
@@ -144,11 +130,15 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
         const assistantMessage: Message = {
             id: (Date.now() + 1).toString(),
             role: "assistant",
-            text: response,
+            text: response.text,
+            audio: response.audio,
         };
       
         setMessages((prev) => [...prev, assistantMessage]);
-        await handleTextToSpeech(assistantMessage.id, assistantMessage.text);
+        
+        if (assistantMessage.audio) {
+          await playAudio(assistantMessage.id, assistantMessage.audio);
+        }
 
     } catch (error) {
         console.error("AI error:", error);
@@ -352,12 +342,12 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
                                     </div>
                                 )}
                                 <p className="whitespace-pre-wrap text-sm">{message.text}</p>
-                                {message.role === 'assistant' && message.id !== 'initial-message' && (
+                                {message.role === 'assistant' && message.id !== 'initial-message' && message.audio && (
                                 <Button
                                     variant="ghost"
                                     size="icon"
                                     className="absolute -bottom-4 -right-2 h-8 w-8 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
-                                    onClick={() => handleTextToSpeech(message.id, message.text)}
+                                    onClick={() => playAudio(message.id, message.audio!)}
                                 >
                                     {audioPlaying === message.id ? (
                                         <Pause className="h-4 w-4" />
