@@ -8,7 +8,7 @@ import Image from "next/image";
 import { useState } from "react";
 
 export default function Home() {
-  const [credits, setCredits] = useState(5);
+  const [credits, setCredits] = useState(0);
   const { toast } = useToast();
 
   const handleCreditConsumption = () => {
@@ -16,9 +16,10 @@ export default function Home() {
   };
 
   const handleBuyCredits = () => {
+    setCredits((prevCredits) => prevCredits + 10);
     toast({
-      title: "Função em breve!",
-      description: "A opção de comprar créditos estará disponível em breve.",
+      title: "Créditos Adicionados!",
+      description: "Você recebeu 10 créditos para usar no chat.",
     });
   };
 
