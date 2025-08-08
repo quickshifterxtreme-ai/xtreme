@@ -25,7 +25,7 @@ export default function IntroVideo({ onFinished }: IntroVideoProps) {
       }`}
     >
       <video
-        src="https://firebasestorage.googleapis.com/v0/b/xtreme-quickshifter-ai-assist.firebasestorage.app/o/Cria%C3%A7%C3%A3o_de_V%C3%ADdeo_de_Logo_com_Motos.mp4?alt=media&token=d99b7655-f840-44e0-909f-c905c26720bc"
+        src="https://firebasestorage.googleapis.com/v0/b/xtreme-quickshifter-ai-assist.firebasestorage.app/o/V%C3%ADdeo%20do%20WhatsApp%20de%202025-08-08%20%C3%A0(s)%2004.38.52_517819e1.mp4?alt=media&token=15a81dd2-6526-4851-a4f8-f9e6f8f53abb"
         autoPlay
         muted
         playsInline
