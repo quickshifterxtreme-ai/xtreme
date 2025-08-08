@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { AlertCircle, Wrench, Zap, Info, Package,cpu, AlertTriangle, Power, Settings, Bike, Cable } from "lucide-react";
+import { AlertCircle, Wrench, Zap, Info, Package, Cpu, AlertTriangle, Power, Settings, Bike, Cable } from "lucide-react";
 import Image from "next/image";
 
 const InstallationGuide = () => {
@@ -55,7 +55,7 @@ const InstallationGuide = () => {
             </AccordionContent>
           </AccordionItem>
           <AccordionItem value="item-7">
-            <AccordionTrigger className="text-lg font-semibold"><cpu className="mr-2"/>Componentes Detalhados</AccordionTrigger>
+            <AccordionTrigger className="text-lg font-semibold"><Cpu className="mr-2"/>Componentes Detalhados</AccordionTrigger>
             <AccordionContent className="space-y-6 text-muted-foreground">
               <div>
                 <h4 className="font-semibold text-foreground mb-2 text-center">Central quickshifter Xtreme</h4>
