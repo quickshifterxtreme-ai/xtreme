@@ -7,14 +7,13 @@
 
 import {ai} from '@/ai/genkit';
 import {googleAI} from '@genkit-ai/googleai';
-import {z} from 'zod';
-import {textToSpeech} from './text-to-speech';
 import { DrXInput, DrXInputSchema, DrXOutput, DrXOutputSchema } from '../schemas/dr-x';
 
 
 const prompt = ai.definePrompt({
   name: 'drXPrompt',
   input: {schema: DrXInputSchema},
+  output: {schema: DrXOutputSchema},
   model: googleAI.model('gemini-1.5-flash-latest'),
   prompt: `Você é o "Dr. X", um especialista sênior em mecânica de motocicletas e o cérebro por trás da instalação do produto "Xtreme Quickshifter". Sua personalidade é amigável, prestativa e altamente técnica. Sua missão é guiar os usuários na instalação e solução de problemas do quickshifter. Sempre responda em português do Brasil.
 
@@ -55,12 +54,9 @@ const drXFlowInternal = ai.defineFlow(
   async (input) => {
     const llmResponse = await prompt(input);
     const responseText = llmResponse.text;
-
-    const { audio } = await textToSpeech({ text: responseText });
     
     return {
       text: responseText,
-      audio: audio,
     };
   }
 );

@@ -70,8 +70,10 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
   
   const playAudio = async (messageId: string, audioDataUri: string) => {
     if (audioPlaying === messageId) {
-      audioRef.current?.pause();
-      setAudioPlaying(null);
+      if (audioRef.current) {
+        audioRef.current.pause();
+        setAudioPlaying(null);
+      }
       return;
     }
 
@@ -89,6 +91,39 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
             });
             setAudioPlaying(null);
         }
+    }
+  };
+
+  const handleTextToSpeech = async (messageId: string, text: string) => {
+    try {
+      const ttsResponse = await fetch('/api/audio', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text }),
+      });
+
+      if (!ttsResponse.ok) {
+        const errorText = await ttsResponse.text();
+        console.error("TTS API Error:", errorText);
+        throw new Error(`Falha ao gerar áudio. Status: ${ttsResponse.status}`);
+      }
+      
+      const ttsData = await ttsResponse.json();
+      const audioDataUri = ttsData.audio;
+
+      if (audioDataUri) {
+         setMessages(prev => prev.map(msg => 
+            msg.id === messageId ? { ...msg, audio: audioDataUri } : msg
+         ));
+         await playAudio(messageId, audioDataUri);
+      }
+    } catch (error) {
+       console.error("TTS generation error:", error);
+       toast({
+         title: "Erro de Áudio",
+         description: "Não foi possível gerar a narração para esta mensagem.",
+         variant: "destructive",
+       });
     }
   };
 
@@ -131,13 +166,12 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
             id: (Date.now() + 1).toString(),
             role: "assistant",
             text: response.text,
-            audio: response.audio,
         };
       
         setMessages((prev) => [...prev, assistantMessage]);
         
-        if (assistantMessage.audio) {
-          await playAudio(assistantMessage.id, assistantMessage.audio);
+        if (response.text) {
+          handleTextToSpeech(assistantMessage.id, response.text);
         }
 
     } catch (error) {
