@@ -1,4 +1,3 @@
-
 /**
  * @fileOverview A Genkit flow for converting text to speech using Google's generative AI models.
  *
@@ -15,7 +14,6 @@ import {
   textToSpeechOutputSchema,
 } from '@/ai/schemas/text-to-speech';
 import wav from 'wav';
-import { z } from 'zod';
 
 /**
  * Converts PCM audio data to WAV format and returns it as a Base64 string.
@@ -61,7 +59,6 @@ const textToSpeechFlow = ai.defineFlow(
         responseModalities: ['AUDIO'],
         speechConfig: {
           voiceConfig: {
-            // Corrected voice to a supported male voice.
             prebuiltVoiceConfig: {voiceName: 'Algenib'},
           },
         },
