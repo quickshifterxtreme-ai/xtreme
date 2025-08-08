@@ -69,30 +69,42 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
   }, [messages, isLoading]);
   
   const playAudio = async (messageId: string, audioDataUri: string) => {
-    if (audioPlaying === messageId) {
-      if (audioRef.current) {
-        audioRef.current.pause();
-        setAudioPlaying(null);
-      }
-      return;
-    }
-
+    // If an audio is already playing, stop it.
     if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.onended = null; 
+        audioRef.current = null;
+    }
+    
+    // If the clicked audio is the one that was playing, effectively stop it.
+    if (audioPlaying === messageId) {
+        setAudioPlaying(null);
+        return;
+    }
+  
+    try {
+        const newAudio = new Audio(audioDataUri);
+        audioRef.current = newAudio;
         setAudioPlaying(messageId);
-        audioRef.current.src = audioDataUri;
-        try {
-            await audioRef.current.play();
-        } catch (error) {
-            console.error("Audio playback error:", error);
-            toast({
-                title: "Erro de Áudio",
-                description: `Não foi possível reproduzir a mensagem. ${error instanceof Error ? error.message : ''}`,
-                variant: "destructive",
-            });
+        
+        newAudio.onended = () => {
             setAudioPlaying(null);
-        }
+            audioRef.current = null;
+        };
+
+        await newAudio.play();
+
+    } catch (error) {
+        console.error("Audio playback error:", error);
+        toast({
+            title: "Erro de Áudio",
+            description: `Não foi possível reproduzir a mensagem. ${error instanceof Error ? error.message : ''}`,
+            variant: "destructive",
+        });
+        setAudioPlaying(null);
     }
   };
+
 
   const handleTextToSpeech = async (messageId: string, text: string) => {
     try {
@@ -269,6 +281,10 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
       if (speechTimeoutRef.current) {
         clearTimeout(speechTimeoutRef.current);
       }
+      // Ensure audio is stopped when the component unmounts
+      if (audioRef.current) {
+        audioRef.current.pause();
+      }
     }
 
   }, [toast, isListening]);
@@ -312,22 +328,10 @@ export default function InstallationAssistant({ credits, onCreditConsumed, onBuy
     }
   };
   
-  useEffect(() => {
-    if (audioRef.current) {
-      const handleAudioEnd = () => setAudioPlaying(null);
-      audioRef.current.addEventListener('ended', handleAudioEnd);
-      return () => {
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-        audioRef.current?.removeEventListener('ended', handleAudioEnd);
-      };
-    }
-  }, []);
-
   const hasNoCredits = credits === 0;
 
   return (
     <Tabs defaultValue="chat" className="w-full">
-      <audio ref={audioRef} className="hidden" />
         <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="chat"><Bot className="mr-2"/>Dr. X Chat</TabsTrigger>
             <TabsTrigger value="guide"><Wrench className="mr-2"/>Guia Rápido</TabsTrigger>
